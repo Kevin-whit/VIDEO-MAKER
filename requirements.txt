@@ -1,0 +1,14 @@
+# Core dependencies for Video Studio, FastAPI backend, PPTX export & Capture Studio
+edge-tts>=6.1.0
+fastapi>=0.115.0
+imageio>=2.34.0
+imageio-ffmpeg>=0.5.1
+moviepy>=2.0.0
+numpy>=1.26.0
+pillow>=10.0.0
+pydantic>=2.7.0
+python-dotenv>=1.0.0
+python-multipart>=0.0.9
+python-pptx>=1.0.0
+requests>=2.31.0
+uvicorn>=0.30.0

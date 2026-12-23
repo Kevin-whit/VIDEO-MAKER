@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Capture Studio — Screenshot &amp; Demo Recorder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 65% 40% at 15% 10%, rgba(16, 185, 129, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 88% 85%, rgba(234, 88, 12, 0.11), transparent 65%),
+        #080c14;
+      color: #f1f5f9;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a href="/" id="btnBackHome"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+        ← Back to Home
+      </a>
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-600/25">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold text-white leading-tight">Interactive Capture Studio</h1>
+          <p class="text-[11px] text-slate-400">Hover-highlight screenshots (raw + annotated) &amp; synchronized demo clips</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <span id="browserStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-400">
+        <span id="browserStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="browserStatusText">Browser Idle</span>
+      </span>
+      <select id="sessionSwitcher"
+        class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        <option value="">Saved Sessions...</option>
+      </select>
+      <button id="btnRefreshSessions"
+        class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300 transition">
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN: CONTROLS (5 cols) -->
+    <div class="lg:col-span-5 space-y-4">
+
+      <!-- 1. TARGET URL LAUNCHER -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">1. Target URL Launcher</h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            capture_studio/sessions/
+          </span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Session Name</label>
+            <input id="inputSessionName" type="text" placeholder="e.g. gescie_login_walkthrough"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Target Web App URL</label>
+            <input id="inputTargetUrl" type="url" placeholder="http://localhost:3000 or http://gescie.pad.cm"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="btnOpenApp"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition">
+            Open App
+          </button>
+          <button id="btnCloseBrowser" disabled
+            class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 disabled:opacity-40 text-xs font-semibold text-slate-200 transition">
+            Close Browser
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. MOUSE-HOVER SCREENSHOT MODE -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">2. Mouse-Hover Screenshot Mode</h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30">
+            F8 Capture · F9 Blur
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer">
+            <span class="text-xs font-medium text-slate-200">Hover Highlight</span>
+            <input id="chkHoverMode" type="checkbox" checked class="w-4 h-4 accent-orange-500 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer">
+            <span class="text-xs font-medium text-slate-200">Click to Capture</span>
+            <input id="chkClickCapture" type="checkbox" class="w-4 h-4 accent-orange-500 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer" title="Capture the entire scrollable web application page (excludes Chrome tabs/toolbar)">
+            <span class="text-xs font-medium text-slate-200">Full Web Page</span>
+            <input id="chkFullPage" type="checkbox" checked class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/80 border border-violet-500/35 rounded-xl px-3 py-2 cursor-pointer" title="Hover &amp; click (or press F9) to blur sensitive DOM elements before capturing">
+            <span class="text-xs font-medium text-violet-200">🛡️ Blur Mode (F9)</span>
+            <input id="chkBlurMode" type="checkbox" class="w-4 h-4 accent-violet-500 cursor-pointer" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 bg-violet-950/25 border border-violet-500/25 rounded-xl px-3 py-1.5 text-[11px] text-violet-200">
+          <span>Privacy Guard: hover sensitive text &amp; press <kbd class="px-1 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px]">F9</kbd></span>
+          <button id="btnClearBlurs" disabled
+            class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-violet-700/60 disabled:opacity-40 border border-slate-700 text-[10px] font-semibold text-violet-200 transition shrink-0">
+            Clear Blurs
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <input id="inputStepTitle" type="text" placeholder="Optional Step Title (auto-fills from hovered element)"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-orange-500" />
+          <textarea id="inputStepDesc" rows="2" placeholder="Optional Step Description (imported into PDF manual &amp; video script)"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-orange-500"></textarea>
+        </div>
+
+        <button id="btnCaptureStep" disabled
+          class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 disabled:opacity-40 text-xs font-bold text-white shadow-lg shadow-orange-600/20 transition">
+          📸 Capture Step (Raw + Annotated Badge)
+        </button>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Hover over any button, menu, or field in the opened Chromium window, then press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">F8</kbd> or click <strong>Capture Step</strong> to save <code class="text-slate-300">raw.png</code> and <code class="text-orange-300">annotated.png</code>.
+        </p>
+      </section>
+
+      <!-- 3. SYNCHRONIZED VIDEO RECORDING MODE -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">3. Synchronized Video Recording</h2>
+          <span id="recTimerBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-700 text-slate-300">
+            00:00.0
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnRecStart" disabled
+            class="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-xs font-bold text-white transition">
+            ● Record
+          </button>
+          <button id="btnRecPause" disabled
+            class="py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-xs font-bold text-white transition">
+            ❚❚ Pause
+          </button>
+          <button id="btnRecStop" disabled
+            class="py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-xs font-bold text-white transition">
+            ■ Stop
+          </button>
+        </div>
+
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="text-[11px] font-semibold text-slate-300">Mark Synchronized Step Timestamp</div>
+          <div class="flex gap-2">
+            <input id="inputMarkerTitle" type="text" placeholder="Step marker title (e.g. Open Dashboard)"
+              class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-rose-500" />
+            <button id="btnMarkStep" disabled
+              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-xs font-bold text-white transition shrink-0">
+              + Mark Step
+            </button>
+          </div>
+          <div id="liveMarkersList" class="space-y-1 max-h-28 overflow-y-auto text-[11px] text-slate-400">
+            <div class="italic text-slate-500">No markers recorded yet.</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN: SESSION GALLERY & MANIFEST (7 cols) -->
+    <div class="lg:col-span-7 space-y-4">
+
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 id="gallerySessionTitle" class="text-base font-bold text-white">No Session Selected</h2>
+            <p id="gallerySessionMeta" class="text-xs text-slate-400 font-mono mt-0.5">
+              Launch a target URL or pick a saved session from the top right.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnToggleAnnotView"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-orange-300 transition">
+              Showing: Annotated
+            </button>
+          </div>
+        </div>
+
+        <!-- Captured Screenshots -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Captured Steps &amp; Annotated Screenshots
+            </h3>
+            <span id="shotCountBadge" class="text-[11px] font-mono text-slate-400">0 screenshots</span>
+          </div>
+          <div id="screenshotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="col-span-full py-10 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              Captured screenshots will appear here automatically (both raw and numbered callout versions).
+            </div>
+          </div>
+        </div>
+
+        <!-- Recorded Video Clips -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Recorded Video &amp; Synchronized Step Clips
+            </h3>
+            <span id="clipCountBadge" class="text-[11px] font-mono text-slate-400">0 clips</span>
+          </div>
+          <div id="clipsContainer" class="space-y-3">
+            <div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              Recorded full demos and per-step trimmed MP4 clips will appear here.
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Handoff Banner -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-slate-300">
+            Ready to build? Import this session directly inside <strong>Video Generator</strong> or <strong>PDF Manual Generator</strong>.
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/video" class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-xs font-semibold text-blue-300 transition">
+              Open Video Generator →
+            </a>
+            <a href="/pdf-manual" class="px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/35 text-xs font-semibold text-amber-300 transition">
+              Open PDF Manual →
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const state = {
+      activeSession: null,
+      showAnnotated: true,
+      lastStepCount: -1,
+      status: null,
+    };
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Number(sec || 0));
+      const mins = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(1).padStart(4, '0');
+      return `${String(mins).padStart(2, '0')}:${rem}`;
+    }
+
+    function toast(msg, type = 'info') {
+      const cls = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+      }[type] || 'bg-slate-800 border-slate-700 text-slate-100';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl ${cls}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), type === 'error' ? 6000 : 3200);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, opts);
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try { const d = await res.json(); if (d.detail) msg = d.detail; } catch (_) {}
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    async function loadSessionsList(selectName = null) {
+      const data = await api('/api/capture/sessions');
+      const sel = document.getElementById('sessionSwitcher');
+      const current = selectName || sel.value;
+      sel.innerHTML = '<option value="">Saved Sessions...</option>' +
+        (data.sessions || []).map(s =>
+          `<option value="${esc(s.session_name)}">${esc(s.session_name)} (${s.screenshot_count} shots, ${s.clip_count} clips)</option>`
+        ).join('');
+      if (current && (data.sessions || []).some(s => s.session_name === current)) {
+        sel.value = current;
+      }
+    }
+
+    async function loadSessionDetails(sessionName) {
+      if (!sessionName) return;
+      try {
+        const manifest = await api(`/api/capture/sessions/${encodeURIComponent(sessionName)}`);
+        state.activeSession = manifest;
+        renderGallery();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    function renderGallery() {
+      const m = state.activeSession;
+      if (!m) return;
+      document.getElementById('gallerySessionTitle').textContent = m.session_name;
+      document.getElementById('gallerySessionMeta').textContent =
+        `${m.target_url || 'Local capture'} · ${m.date || ''} · capture_studio/sessions/${m.session_name}/`;
+
+      const steps = m.steps || [];
+      document.getElementById('shotCountBadge').textContent = `${steps.length} screenshot${steps.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('screenshotsGrid');
+      if (!steps.length) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No screenshots captured in this session yet.</div>`;
+      } else {
+        const bust = Date.now();
+        grid.innerHTML = steps.map(st => {
+          const imgUrl = (state.showAnnotated ? st.annotated_url : st.raw_url) || st.annotated_url || st.raw_url;
+          return `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+              <div class="aspect-video bg-slate-900 relative overflow-hidden">
+                <img src="${esc(imgUrl)}?t=${bust}" alt="${esc(st.title)}" class="w-full h-full object-contain" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-bold shadow">
+                  Step ${st.step_number}
+                </span>
+              </div>
+              <div class="p-3 space-y-1">
+                <div class="text-xs font-bold text-white truncate" title="${esc(st.title)}">${esc(st.title)}</div>
+                <div class="text-[11px] text-slate-400 line-clamp-2">${esc(st.description)}</div>
+                ${st.element_label ? `<div class="text-[10px] font-mono text-emerald-400 truncate">Element: ${esc(st.element_label)}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const rec = m.recording || {};
+      const markers = rec.markers || [];
+      const clipsWrap = document.getElementById('clipsContainer');
+      const totalClips = (rec.full_clip ? 1 : 0) + markers.filter(x => x.clip_path).length;
+      document.getElementById('clipCountBadge').textContent = `${totalClips} clip${totalClips === 1 ? '' : 's'}`;
+
+      if (!rec.full_clip && !markers.length) {
+        clipsWrap.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No video recorded in this session yet.</div>`;
+      } else {
+        const bust = Date.now();
+        let html = '';
+        if (rec.full_clip_url) {
+          html += `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Full Session Recording (${Number(rec.duration_sec || 0).toFixed(1)}s)</span>
+                <span class="text-[10px] font-mono text-slate-400">${esc(rec.full_clip)}</span>
+              </div>
+              <video controls class="w-full rounded-lg bg-black max-h-64" src="${esc(rec.full_clip_url)}?t=${bust}"></video>
+            </div>
+          `;
+        }
+        if (markers.length) {
+          html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` +
+            markers.map(mk => `
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-white truncate">${mk.step_number}. ${esc(mk.title)}</span>
+                  <span class="text-[10px] font-mono text-blue-300 shrink-0">${Number(mk.start_sec).toFixed(1)}s – ${Number(mk.end_sec ?? rec.duration_sec ?? 0).toFixed(1)}s</span>
+                </div>
+                ${mk.clip_url ? `<video controls class="w-full rounded bg-black max-h-36" src="${esc(mk.clip_url)}?t=${bust}"></video>` : ''}
+              </div>
+            `).join('') + `</div>`;
+        }
+        clipsWrap.innerHTML = html;
+      }
+    }
+
+    function applyStatusUI(st) {
+      state.status = st;
+      const open = !!st.browser_open;
+      const rec = !!st.recording;
+      const paused = !!st.paused;
+
+      const dot = document.getElementById('browserStatusDot');
+      const txt = document.getElementById('browserStatusText');
+      if (rec && !paused) {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+        txt.textContent = `Recording · ${st.session_name}`;
+      } else if (rec && paused) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = `Paused · ${st.session_name}`;
+      } else if (open) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = `Connected · ${st.session_name}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        txt.textContent = 'Browser Idle';
+      }
+
+      document.getElementById('btnCloseBrowser').disabled = !open;
+      document.getElementById('btnCaptureStep').disabled = !open;
+      document.getElementById('btnClearBlurs').disabled = !open;
+      document.getElementById('btnRecStart').disabled = !open || rec;
+      document.getElementById('btnRecPause').disabled = !open || !rec;
+      document.getElementById('btnRecPause').textContent = paused ? '▶ Resume' : '❚❚ Pause';
+      document.getElementById('btnRecStop').disabled = !open || !rec;
+      document.getElementById('btnMarkStep').disabled = !open || !rec;
+
+      document.getElementById('recTimerBadge').textContent = fmtTime(st.elapsed_sec || 0);
+      const markersEl = document.getElementById('liveMarkersList');
+      if (st.markers && st.markers.length) {
+        markersEl.innerHTML = st.markers.map(m =>
+          `<div class="flex items-center justify-between bg-slate-900 px-2 py-1 rounded">
+             <span class="text-slate-200 truncate">${m.step_number}. ${esc(m.title)}</span>
+             <span class="font-mono text-blue-300 shrink-0">${fmtTime(m.start_sec)}</span>
+           </div>`
+        ).join('');
+      } else if (rec) {
+        markersEl.innerHTML = `<div class="italic text-slate-500">Recording active — click "+ Mark Step" at key actions.</div>`;
+      }
+
+      // Auto-refresh gallery when user presses F8 or clicks inside Chromium
+      if (open && st.session_name && st.step_count !== state.lastStepCount) {
+        state.lastStepCount = st.step_count;
+        loadSessionDetails(st.session_name);
+        loadSessionsList(st.session_name);
+      }
+    }
+
+    async function pollStatus() {
+      try {
+        const st = await api('/api/capture/status');
+        applyStatusUI(st);
+      } catch (_) {}
+    }
+
+    // Event bindings
+    document.getElementById('btnOpenApp').addEventListener('click', async () => {
+      const target_url = document.getElementById('inputTargetUrl').value.trim();
+      const session_name = document.getElementById('inputSessionName').value.trim() || `capture_${Date.now()}`;
+      if (!target_url) { toast('Please enter a target web URL first.', 'error'); return; }
+      const btn = document.getElementById('btnOpenApp');
+      btn.disabled = true;
+      btn.textContent = 'Launching Chromium...';
+      try {
+        const data = await api('/api/capture/open', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_name,
+            target_url,
+            hover_enabled: document.getElementById('chkHoverMode').checked,
+            click_to_capture: document.getElementById('chkClickCapture').checked,
+            full_page: document.getElementById('chkFullPage').checked,
+          }),
+        });
+        document.getElementById('inputSessionName').value = data.status.session_name;
+        state.activeSession = data.session;
+        state.lastStepCount = data.status.step_count;
+        applyStatusUI(data.status);
+        renderGallery();
+        await loadSessionsList(data.status.session_name);
+        toast(`Opened ${target_url} in Capture Studio browser.`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Open App';
+      }
+    });
+
+    document.getElementById('btnCloseBrowser').addEventListener('click', async () => {
+      try {
+        const st = await api('/api/capture/close', { method: 'POST' });
+        applyStatusUI(st);
+        toast('Capture browser closed.', 'info');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    async function pushHoverSettings() {
+      try {
+        const st = await api('/api/capture/hover-mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            enabled: document.getElementById('chkHoverMode').checked,
+            click_to_capture: document.getElementById('chkClickCapture').checked,
+            full_page: document.getElementById('chkFullPage').checked,
+            blur_mode: document.getElementById('chkBlurMode').checked,
+          }),
+        });
+        applyStatusUI(st);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+    document.getElementById('chkHoverMode').addEventListener('change', pushHoverSettings);
+    document.getElementById('chkClickCapture').addEventListener('change', pushHoverSettings);
+    document.getElementById('chkFullPage').addEventListener('change', pushHoverSettings);
+    document.getElementById('chkBlurMode').addEventListener('change', pushHoverSettings);
+    document.getElementById('btnClearBlurs').addEventListener('click', async () => {
+      try {
+        const st = await api('/api/capture/blur/clear', { method: 'POST' });
+        applyStatusUI(st);
+        toast('Cleared all privacy blurs on the page.', 'info');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    document.getElementById('btnCaptureStep').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/capture/capture-step', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: document.getElementById('inputStepTitle').value.trim(),
+            description: document.getElementById('inputStepDesc').value.trim(),
+          }),
+        });
+        document.getElementById('inputStepTitle').value = '';
+        document.getElementById('inputStepDesc').value = '';
+        state.lastStepCount = res.status.step_count;
+        applyStatusUI(res.status);
+        await loadSessionDetails(res.status.session_name);
+        await loadSessionsList(res.status.session_name);
+        toast(`Captured Step ${res.step.step_number}: ${res.step.title}`, 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    document.getElementById('btnRecStart').addEventListener('click', async () => {
+      try {
+        const st = await api('/api/capture/record/start', { method: 'POST' });
+        applyStatusUI(st);
+        toast('Video recording started!', 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    document.getElementById('btnRecPause').addEventListener('click', async () => {
+      try {
+        const endpoint = state.status?.paused ? '/api/capture/record/resume' : '/api/capture/record/pause';
+        const st = await api(endpoint, { method: 'POST' });
+        applyStatusUI(st);
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    document.getElementById('btnMarkStep').addEventListener('click', async () => {
+      try {
+        const title = document.getElementById('inputMarkerTitle').value.trim();
+        const res = await api('/api/capture/record/mark-step', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, description: '' }),
+        });
+        document.getElementById('inputMarkerTitle').value = '';
+        applyStatusUI(res.status);
+        toast(`Marked Step ${res.marker.step_number} at ${fmtTime(res.marker.start_sec)}`, 'info');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    document.getElementById('btnRecStop').addEventListener('click', async () => {
+      const btn = document.getElementById('btnRecStop');
+      btn.disabled = true;
+      btn.textContent = 'Encoding...';
+      try {
+        const res = await api('/api/capture/record/stop', { method: 'POST' });
+        state.activeSession = res.session;
+        applyStatusUI(res.status);
+        renderGallery();
+        await loadSessionsList(res.session.session_name);
+        toast(`Saved recording (${res.recording.duration_sec}s) and ${res.recording.markers.length} step clips!`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.textContent = '■ Stop';
+      }
+    });
+
+    document.getElementById('btnToggleAnnotView').addEventListener('click', () => {
+      state.showAnnotated = !state.showAnnotated;
+      document.getElementById('btnToggleAnnotView').textContent =
+        state.showAnnotated ? 'Showing: Annotated' : 'Showing: Raw';
+      renderGallery();
+    });
+
+    document.getElementById('sessionSwitcher').addEventListener('change', (e) => {
+      if (e.target.value) loadSessionDetails(e.target.value);
+    });
+    document.getElementById('btnRefreshSessions').addEventListener('click', () => loadSessionsList());
+
+    // Boot
+    (async () => {
+      await loadSessionsList();
+      await pollStatus();
+      if (state.status?.session_name) {
+        await loadSessionDetails(state.status.session_name);
+      } else {
+        const sel = document.getElementById('sessionSwitcher');
+        if (sel.options.length > 1) {
+          sel.selectedIndex = 1;
+          await loadSessionDetails(sel.value);
+        }
+      }
+      setInterval(pollStatus, 1000);
+    })();
+  </script>
+</body>
+</html>

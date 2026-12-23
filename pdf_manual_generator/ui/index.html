@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Manual Generator — PAD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #080c14;
+      color: #f1f5f9;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .annot-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: #ea580c;
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- Hidden file inputs -->
+  <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+  <input id="uploadLogoInput" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" class="hidden" />
+  <input id="uploadShotInput" type="file" accept=".png,.jpg,.jpeg,.webp" class="hidden" />
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="h-16 shrink-0 bg-slate-950/95 border-b border-slate-800/90 px-4 lg:px-6 flex items-center justify-between gap-3 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="/"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition shrink-0">
+        ← Back to Home
+      </a>
+      <div class="h-6 w-px bg-slate-800 hidden sm:block"></div>
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-600/20 shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div class="hidden md:block leading-tight truncate">
+        <div class="font-bold text-sm text-white">PDF Manual Generator</div>
+        <div class="text-[11px] text-slate-400">Standardized PAD Enterprise User Manuals</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+      <select id="draftSelect"
+        class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 max-w-[190px] truncate focus:outline-none focus:border-amber-500"
+        title="Load a saved manual draft">
+        <option value="">Saved Drafts...</option>
+      </select>
+      <button id="btnSaveDraft"
+        class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/40 text-xs font-semibold text-blue-200 transition">
+        💾 Save Draft
+      </button>
+      <button id="btnLoadExample"
+        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+        Load Example
+      </button>
+      <button id="btnImportJson"
+        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+        Import JSON
+      </button>
+      <button id="btnExportJson"
+        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+        Export JSON
+      </button>
+      <button id="btnPreviewLastPdf" disabled
+        class="px-3 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/35 text-xs font-semibold text-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        View PDF
+      </button>
+      <button id="btnExportMarkdown"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-xs font-semibold text-sky-200 disabled:opacity-50 transition"
+        title="Export Wiki.js-ready Markdown + annotated images bundle (.zip)">
+        📝 Export Markdown / Wiki.js (.zip)
+      </button>
+      <button id="btnGeneratePdf"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-xs font-bold text-white shadow-lg shadow-orange-600/25 disabled:opacity-50 transition">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span id="btnGenerateLabel">Generate PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT SECTION NAV -->
+    <aside class="w-64 shrink-0 bg-slate-950/75 border-r border-slate-800/90 p-4 overflow-y-auto hidden lg:flex flex-col justify-between gap-4">
+      <div class="space-y-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2">Manual Structure</div>
+        <nav class="space-y-1 text-xs font-medium">
+          <a href="#sec-cover" class="block px-3 py-2 rounded-lg hover:bg-slate-800/70 text-slate-200 transition">Cover &amp; PAD Branding</a>
+          <a href="#sec-style" class="block px-3 py-2 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-orange-300 font-semibold transition">🎨 Font &amp; Design des Étapes</a>
+          <a href="#sec-intro" class="block px-3 py-2 rounded-lg hover:bg-slate-800/70 text-slate-200 transition">1. Introduction</a>
+          <a id="navGeneralLink" href="#sec-general" class="block px-3 py-2 rounded-lg hover:bg-slate-800/70 text-slate-200 transition">2. Fonctionnalités générales</a>
+          <a id="navModulesLink" href="#sec-modules" class="block px-3 py-2 rounded-lg hover:bg-slate-800/70 text-slate-200 transition">2. Parcours applicatif</a>
+          <a id="navClosingLink" href="#sec-closing" class="block px-3 py-2 rounded-lg hover:bg-slate-800/70 text-emerald-300 transition">✨ Page de clôture</a>
+        </nav>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">Branding Rule</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Uses <strong>only the PAD logo</strong> (<code class="text-slate-300">assets/pad_logo.png</code>). Zero vendor names or watermarks anywhere in the PDF.
+          </p>
+        </div>
+
+        <button id="btnCleanupPdfAssets"
+          class="w-full px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-amber-200 transition text-left">
+          🧹 Cleanup Unused Assets
+        </button>
+      </div>
+
+      <div id="lastPdfCard" class="hidden bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3 space-y-2">
+        <div class="text-xs font-bold text-emerald-300">✓ Last Generated PDF</div>
+        <div id="lastPdfMeta" class="text-[11px] text-slate-300 font-mono truncate"></div>
+        <a id="lastPdfDownload" href="#" download
+          class="block text-center py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+          ↓ Download PDF
+        </a>
+      </div>
+    </aside>
+
+    <!-- CENTER FORM EDITOR -->
+    <main class="flex-1 overflow-y-auto p-5 lg:p-8 scroll-smooth">
+      <div class="max-w-4xl mx-auto space-y-6 pb-16">
+
+        <!-- VIDEO CONVERSION STAGING BANNER (shown when loaded from a Video Project) -->
+        <div id="videoStagingBanner" class="hidden bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-blue-500/15 border border-amber-500/40 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-amber-300 flex items-center gap-2">
+              <span>🎬 Editable Staging Draft — Converted from Video Project:</span>
+              <span id="videoStagingProjectName" class="font-mono text-white bg-slate-900/90 px-2 py-0.5 rounded border border-amber-500/30"></span>
+            </div>
+            <p class="text-[11px] text-slate-300">
+              Review metadata, edit or reorder modules &amp; steps, swap any image (Upload / Capture Studio / Video Frame), click <strong>Save Draft</strong>, then <strong>Generate PDF</strong>.
+            </p>
+          </div>
+          <a href="/video" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 shrink-0">
+            ← Back to Video Studio
+          </a>
+        </div>
+
+        <!-- SECTION 0: COVER & DOCUMENT INFO -->
+        <section id="sec-cover" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">Cover Page &amp; Document Metadata</h2>
+              <p class="text-xs text-slate-400">Title, PAD logo, version date, and revision history table</p>
+            </div>
+            <div id="logoDropZone" tabindex="0"
+              class="flex flex-wrap items-center gap-2.5 bg-slate-950 border border-slate-800 focus:border-amber-500/70 rounded-xl px-3 py-2 outline-none transition"
+              title="Click & press Ctrl+V to paste a copied logo, drop an image here, or use the buttons">
+              <img id="logoPreviewImg" src="/api/pdf-manual/file/assets/pad_logo.png" alt="PAD Logo" class="h-9 max-w-[110px] object-contain bg-white rounded px-1.5 py-0.5" />
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnUploadLogo"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition">
+                  Replace PAD Logo
+                </button>
+                <button type="button" id="btnPasteLogo"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-semibold text-amber-300 transition"
+                  title="Paste an image from your clipboard (or press Ctrl+V)">
+                  📋 Paste Logo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Application Name (app_name)</label>
+              <input id="fAppName" type="text" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Subtitle (optional)</label>
+              <input id="fSubtitle" type="text" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Adressé à</label>
+              <input id="fRecipient" type="text" value="PAD" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Version</label>
+                <input id="fVersion" type="text" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Date</label>
+                <input id="fDate" type="text" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Version History Table -->
+          <div class="space-y-2 pt-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-300">Version du document (Table)</label>
+              <button type="button" id="btnAddVersionRow" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300 transition">+ Add Row</button>
+            </div>
+            <div id="versionRowsContainer" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- DEDICATED SECTION: FONT, COLOR & DESIGN DES ÉTAPES (WITH LIVE PREVIEW) -->
+        <section id="sec-style" class="bg-slate-900/95 border border-orange-500/40 rounded-2xl p-5 space-y-4 shadow-lg shadow-orange-950/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-orange-300">🎨 Font, Couleur &amp; Design des Étapes (PDF)</h2>
+              <p class="text-xs text-slate-400">Choisissez la police, la taille, la couleur de surbrillance et le style d'encadré pour les étapes du PDF — aperçu instantané ci-dessous.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+              <input id="fIncludeGeneral" type="checkbox" class="w-3.5 h-3.5 accent-amber-500 cursor-pointer" />
+              <span class="text-[11px] font-medium text-slate-300">Include "Fonctionnalités générales"</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Design des Étapes</label>
+              <select id="fStyleStepDesign" class="w-full bg-slate-950 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
+                <option value="tinted_card">Encadré teinté + Pastille (Défaut)</option>
+                <option value="bold_banner">Bandeau titre coloré</option>
+                <option value="minimal_stripe">Barre latérale épurée</option>
+                <option value="dark_contrast">En-tête Bleu Marine PAD</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Police (Font Family)</label>
+              <select id="fStyleFont" class="w-full bg-slate-950 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
+                <option value='"Segoe UI", "Calibri", "Helvetica Neue", Arial, sans-serif'>Segoe UI (Modern Sans)</option>
+                <option value='"Calibri", "Segoe UI", Arial, sans-serif'>Calibri (Enterprise Clean)</option>
+                <option value='Arial, "Helvetica Neue", sans-serif'>Arial / Helvetica</option>
+                <option value='Verdana, Geneva, sans-serif'>Verdana (Large Readable)</option>
+                <option value='Georgia, "Times New Roman", serif'>Georgia (Classic Serif)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Taille du texte des Étapes</label>
+              <select id="fStyleStepSize" class="w-full bg-slate-950 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
+                <option value="11">11 pt (Compact)</option>
+                <option value="12" selected>12 pt (Recommandé)</option>
+                <option value="13">13 pt (Grand &amp; Clair)</option>
+                <option value="14">14 pt (Très Grand)</option>
+                <option value="15">15 pt (Présentation)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Couleur Étapes &amp; Flèches</label>
+              <div class="flex items-center gap-2">
+                <input id="fStyleStepColor" type="color" value="#EA580C" class="w-9 h-8 rounded bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-color-preset="#EA580C" class="w-5 h-5 rounded-full border border-white/70" style="background:#EA580C" title="PAD Orange"></button>
+                  <button type="button" data-color-preset="#0C2D5C" class="w-5 h-5 rounded-full border border-white/70" style="background:#0C2D5C" title="PAD Navy"></button>
+                  <button type="button" data-color-preset="#2563EB" class="w-5 h-5 rounded-full border border-white/70" style="background:#2563EB" title="Royal Blue"></button>
+                  <button type="button" data-color-preset="#059669" class="w-5 h-5 rounded-full border border-white/70" style="background:#059669" title="Emerald"></button>
+                  <button type="button" data-color-preset="#DC2626" class="w-5 h-5 rounded-full border border-white/70" style="background:#DC2626" title="Crimson Red"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE VISUAL PREVIEW OF ÉTAPES CARD IN PDF -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Aperçu en direct dans le PDF :</div>
+            <div class="bg-white rounded-xl p-4 shadow-inner border border-slate-700">
+              <div id="liveStepsPreviewBox"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 1: INTRODUCTION -->
+        <section id="sec-intro" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3.5">
+          <h2 class="text-base font-bold text-white border-b border-slate-800 pb-3">1. Introduction</h2>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Description générale de l'application</label>
+            <textarea id="fIntroSummary" rows="3" class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-slate-100 leading-relaxed focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Objectifs principaux (1 par ligne, optionnel)</label>
+            <textarea id="fIntroObjectives" rows="3" placeholder="Un objectif par ligne..." class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-slate-100 leading-relaxed focus:outline-none"></textarea>
+          </div>
+        </section>
+
+        <!-- SECTION 2: FONCTIONNALITÉS GÉNÉRALES -->
+        <section id="sec-general" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-5">
+          <h2 class="text-base font-bold text-white border-b border-slate-800 pb-3">2. Fonctionnalités générales</h2>
+
+          <!-- 2.1 Login -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">2.1 Accès et connexion (Figure 1)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Lien d'accès (URL)</label>
+                <input id="fLoginUrl" type="text" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Description d'accès</label>
+                <input id="fLoginDesc" type="text" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Étapes de connexion (1 par ligne)</label>
+              <textarea id="fLoginSteps" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
+            </div>
+            <div id="loginShotBox"></div>
+          </div>
+
+          <!-- 2.2 Interface Overview -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">2.2 Présentation de l'interface principale (Figure 2)</h3>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Introduction de l'interface</label>
+              <input id="fOvIntro" type="text" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Bandeau infos générales</label>
+                <textarea id="fOvHeader" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Menu principal</label>
+                <textarea id="fOvMenu" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Accès rapides / récents</label>
+                <textarea id="fOvQuick" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+            </div>
+            <div id="overviewShotBox"></div>
+          </div>
+
+          <!-- 2.3 Toolbar Legend -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">2.3 Légende des icônes &amp; barre d'outils</h3>
+              <button type="button" id="btnAddToolbarRow" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300 transition">+ Add Icon</button>
+            </div>
+            <div id="toolbarRowsContainer" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 2 / 3: PARCOURS APPLICATIF / MODULES & ACTIONS -->
+        <section id="sec-modules" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 id="modulesSectionHeading" class="text-base font-bold text-white">3. Modules &amp; Actions métier</h2>
+              <p class="text-xs text-slate-400">Choose <strong>Étapes</strong> or <strong>Description</strong> per screen, swap images, and add callouts or arrows</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnOpenCaptureImportPdf"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-bold text-emerald-300 shadow transition">
+                📷 Import from Capture Studio
+              </button>
+              <button type="button" id="btnAddModule"
+                class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white shadow transition">
+                + Add Module
+              </button>
+            </div>
+          </div>
+          <div id="modulesContainer" class="space-y-5"></div>
+        </section>
+
+        <!-- FINAL SECTION: EXECUTIVE CLOSING PAGE ("BONNE COMPRÉHENSION") -->
+        <section id="sec-closing" class="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-emerald-300">✨ Page de clôture — Bonne compréhension</h2>
+              <p class="text-xs text-slate-400">Carte finale élégante aux couleurs du PAD affichée en fin de manuel</p>
+            </div>
+            <label class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 cursor-pointer">
+              <input id="fClosingEnabled" type="checkbox" checked class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+              <span class="text-xs font-semibold text-slate-200">Inclure la page de clôture</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Badge d'en-tête</label>
+              <input id="fClosingBadge" type="text" placeholder="Fin du manuel utilisateur"
+                class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Titre principal</label>
+              <input id="fClosingTitle" type="text" placeholder="Bonne compréhension et bonne prise en main !"
+                class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-xs font-semibold text-white focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Message de clôture</label>
+            <textarea id="fClosingMessage" rows="2" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-xs text-slate-100 leading-relaxed focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Note d'accompagnement / Support (optionnel)</label>
+            <input id="fClosingSupport" type="text" placeholder="Besoin d'accompagnement ? Contactez la Direction des Systèmes d'Information (PAD)."
+              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none" />
+          </div>
+        </section>
+
+        <!-- Hidden legacy Annexe container kept only for backwards compatibility if loaded -->
+        <section id="sec-profile" class="hidden">
+          <h2 id="profileSectionHeading"></h2>
+          <button type="button" id="btnAddProfileRow"></button>
+          <div id="profileRowsContainer"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL: CLICK-TO-ANNOTATE SCREENSHOT (BADGES & ARROWS) ================= -->
+  <div id="modalAnnotator" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-white">Screenshot Annotator (Callout Badges &amp; Arrows)</h3>
+          <p id="annotToolHint" class="text-[11px] text-slate-400">Badge mode: click to place numbered circles (1, 2, 3...). Switch to Arrow mode to click &amp; drag directional arrows.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-slate-950 border border-slate-700 p-0.5">
+            <button type="button" id="btnToolBadge" class="px-2.5 py-1 rounded-md text-xs font-bold bg-orange-600 text-white transition">① Badge</button>
+            <button type="button" id="btnToolArrow" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition">➔ Arrow</button>
+          </div>
+          <input id="annotColorPicker" type="color" value="#EA580C" title="Badge / Arrow Color" class="w-8 h-7 rounded bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
+          <button type="button" id="btnAnnotUndo" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Undo Last</button>
+          <button type="button" id="btnAnnotClear" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-xs font-semibold text-rose-300">Clear All</button>
+          <button type="button" id="btnAnnotSave" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white">Save Annotations</button>
+          <button type="button" data-close-modal="modalAnnotator" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        </div>
+      </div>
+      <div class="p-4 overflow-auto bg-slate-950 flex-1 flex items-center justify-center">
+        <div id="annotCanvasWrap" class="relative inline-block cursor-crosshair select-none border border-slate-700 rounded-lg overflow-hidden">
+          <img id="annotTargetImg" src="" alt="Screenshot" draggable="false" class="block max-w-full max-h-[65vh] object-contain pointer-events-none" />
+          <svg id="annotArrowsSvg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="annotMarkersLayer" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+      <div id="annotStatusBar" class="px-5 py-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono">0 badges · 0 arrows</div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PDF PREVIEW ================= -->
+  <div id="modalPdfPreview" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="pdfPreviewTitle" class="text-sm font-bold text-white">Generated User Manual</h3>
+          <p id="pdfPreviewMeta" class="text-[11px] text-slate-400 font-mono"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="btnModalDownloadPdf" href="#" download
+            class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white transition">
+            ↓ Download PDF
+          </a>
+          <button type="button" data-close-modal="modalPdfPreview" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        </div>
+      </div>
+      <iframe id="pdfPreviewFrame" src="about:blank" class="w-full flex-1 bg-slate-800"></iframe>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: IMPORT FROM CAPTURE STUDIO ================= -->
+  <div id="modalCaptureImportPdf" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white">Import Annotated Screenshots from Capture Studio</h3>
+          <p class="text-[11px] text-slate-400">Select a capture session and check screenshots to auto-create manual actions (PAD logo only).</p>
+        </div>
+        <button type="button" data-close-modal="modalCaptureImportPdf" class="text-slate-400 hover:text-white p-1.5">✕</button>
+      </div>
+      <div class="p-4 border-b border-slate-800 flex flex-wrap items-center gap-3 bg-slate-950/60">
+        <select id="pdfCaptureSessionSelect" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+        <input id="pdfCaptureModuleName" type="text" placeholder="Module title (optional)"
+          class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        <button type="button" id="btnRefreshPdfCapture" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Refresh</button>
+      </div>
+      <div id="pdfCaptureStepsGrid" class="p-4 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between bg-slate-950/80">
+        <span id="pdfCaptureSelectedCount" class="text-xs text-slate-400">0 screenshots selected</span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-close-modal="modalCaptureImportPdf" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Cancel</button>
+          <button type="button" id="btnConfirmCaptureImportPdf" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Import into Manual</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PICK FRAME FROM VIDEO CLIP ================= -->
+  <div id="modalVideoFramePicker" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white">Grab Screenshot Frame from Video Clip</h3>
+          <p class="text-[11px] text-slate-400">Scrub the video to the exact moment you want, then click Extract Frame to swap this image.</p>
+        </div>
+        <button type="button" data-close-modal="modalVideoFramePicker" class="text-slate-400 hover:text-white p-1.5">✕</button>
+      </div>
+      <div class="p-4 border-b border-slate-800 bg-slate-950/60 flex flex-wrap items-center gap-2.5">
+        <select id="vfProjectSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"></select>
+        <select id="vfClipSelect" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"></select>
+        <div class="flex items-center gap-1.5">
+          <label class="text-[11px] text-slate-400">Time (s):</label>
+          <input id="vfTimestampInput" type="number" step="0.1" min="0" value="0.5"
+            class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+        </div>
+      </div>
+      <div class="p-4 bg-black flex items-center justify-center flex-1 overflow-hidden">
+        <video id="vfVideoPlayer" controls class="max-h-[50vh] w-full rounded-lg bg-black"></video>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
+        <span id="vfStatusText" class="text-[11px] text-slate-400 font-mono">Pause or scrub the video, then extract.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-close-modal="modalVideoFramePicker" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Cancel</button>
+          <button type="button" id="btnExtractVideoFrame" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white">🎬 Extract &amp; Use Frame</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const state = {
+      config: null,
+      draftId: null,
+      drafts: [],
+      images: [],
+      lastPdf: null,
+      uploadCallback: null,
+      annotContext: null,
+      annotDraftCallouts: [],
+      annotDraftArrows: [],
+      annotHistory: [],
+      annotTool: 'badge',
+      annotDragStart: null,
+      annotDragCurrent: null,
+      swapCaptureShotKey: null,
+      videoFrameShotKey: null,
+    };
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toast(msg, type = 'info') {
+      const cls = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+      }[type] || 'bg-slate-800 border-slate-700 text-slate-100';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl ${cls}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), type === 'error' ? 7000 : 3500);
+    }
+
+    function pathToImgUrl(relPath) {
+      if (!relPath) return '';
+      const parts = relPath.replace(/\\/g, '/').split('/');
+      if (parts.length >= 2 && ['assets', 'samples', 'uploads'].includes(parts[0])) {
+        return `/api/pdf-manual/file/${parts[0]}/${encodeURIComponent(parts.slice(1).join('/'))}`;
+      }
+      return '';
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, opts);
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try { const d = await res.json(); if (d.detail) msg = d.detail; } catch (_) {}
+        throw new Error(msg);
+      }
+      return res;
+    }
+
+    function normalizeShotObj(shot) {
+      if (!shot) return { path: '', caption: '', callouts: [], arrows: [] };
+      if (typeof shot === 'string') return { path: shot, caption: '', callouts: [], arrows: [] };
+      const out = {
+        path: shot.path || '',
+        caption: shot.caption || '',
+        callouts: Array.isArray(shot.callouts) ? shot.callouts : [],
+        arrows: Array.isArray(shot.arrows) ? shot.arrows : [],
+      };
+      if (shot.source_video) out.source_video = shot.source_video;
+      return out;
+    }
+
+    function ensureConfigShape(cfg) {
+      const c = JSON.parse(JSON.stringify(cfg || {}));
+      c.app_name = c.app_name || 'Nouvelle Application';
+      c.subtitle = c.subtitle || '';
+      c.recipient = c.recipient || 'PAD';
+      c.version = c.version || '1.0';
+      c.date = c.date || new Date().toLocaleDateString('fr-FR');
+      c.logo_path = c.logo_path || 'assets/pad_logo.png';
+      c.include_general_features = c.include_general_features === undefined ? true : !!c.include_general_features;
+      c.include_annexe = c.include_annexe === undefined ? false : !!c.include_annexe;
+      c.single_flow = c.single_flow === undefined ? (!c.include_general_features && Array.isArray(c.modules) && c.modules.length === 1) : !!c.single_flow;
+      c.modules_section_title = c.modules_section_title || (c.include_general_features ? 'Modules et actions métier' : 'Parcours applicatif');
+      c.styling = {
+        font_family: c.styling?.font_family || '"Segoe UI", "Calibri", "Helvetica Neue", Arial, sans-serif',
+        steps_font_size_pt: Number(c.styling?.steps_font_size_pt || 12),
+        steps_highlight_color: c.styling?.steps_highlight_color || '#EA580C',
+        steps_design: c.styling?.steps_design || 'tinted_card',
+      };
+      c.closing_page = {
+        enabled: c.closing_page?.enabled === undefined ? true : !!c.closing_page.enabled,
+        badge: c.closing_page?.badge || 'Fin du manuel utilisateur',
+        title: c.closing_page?.title || 'Bonne compréhension et bonne prise en main !',
+        message: c.closing_page?.message || `Merci d'avoir consulté ce manuel utilisateur. Nous vous souhaitons une excellente maîtrise et une utilisation efficace de ${c.app_name} au quotidien.`,
+        support_note: c.closing_page?.support_note ?? "Besoin d'accompagnement ? Contactez la Direction des Systèmes d'Information (PAD).",
+      };
+      c.version_history = Array.isArray(c.version_history) && c.version_history.length
+        ? c.version_history
+        : [{ version: c.version, date: c.date, author: 'Direction des Systèmes d\'Information (PAD)', description: 'Création initiale.' }];
+
+      if (typeof c.introduction === 'string') {
+        c.introduction = { summary: c.introduction, objectives: [] };
+      } else {
+        c.introduction = {
+          summary: c.introduction?.summary || '',
+          objectives: Array.isArray(c.introduction?.objectives) ? c.introduction.objectives : [],
+        };
+      }
+
+      c.general_features = c.general_features || {};
+      c.general_features.login = c.general_features.login || { url: '', description: '', steps: [], screenshot: { path: '', caption: '', callouts: [] } };
+      c.general_features.login.screenshot = normalizeShotObj(c.general_features.login.screenshot);
+      c.general_features.interface_overview = c.general_features.interface_overview || { intro: '', general_info_header: '', main_menu: '', quick_links: '', screenshot: { path: '', caption: '', callouts: [] } };
+      c.general_features.interface_overview.screenshot = normalizeShotObj(c.general_features.interface_overview.screenshot);
+      c.general_features.toolbar_legend = Array.isArray(c.general_features.toolbar_legend) ? c.general_features.toolbar_legend : [];
+
+      c.modules = Array.isArray(c.modules) ? c.modules : [];
+      c.modules.forEach(m => {
+        m.actors = Array.isArray(m.actors) ? m.actors : [];
+        m.workflow_steps = Array.isArray(m.workflow_steps) ? m.workflow_steps : [];
+        m.actions = Array.isArray(m.actions) ? m.actions : [];
+        m.actions.forEach(a => {
+          a.content_mode = a.content_mode === 'description' ? 'description' : 'steps';
+          a.description = a.description || (Array.isArray(a.steps) ? a.steps.join(' ') : '');
+          a.url = a.url || '';
+          a.steps = Array.isArray(a.steps) ? a.steps : [];
+          a.screenshots = (Array.isArray(a.screenshots) ? a.screenshots : (a.screenshot ? [a.screenshot] : [])).map(normalizeShotObj);
+          delete a.screenshot;
+        });
+      });
+
+      c.user_profile_actions = Array.isArray(c.user_profile_actions) ? c.user_profile_actions : [];
+      return c;
+    }
+
+    function renderScreenshotEditorHTML(shot, targetKey) {
+      const url = pathToImgUrl(shot.path);
+      const count = (shot.callouts || []).length;
+      const arrowCount = (shot.arrows || []).length;
+      const annotLabel = arrowCount ? `${count} · ${arrowCount}➔` : `${count}`;
+      const options = [`<option value="">— Select existing image —</option>`].concat(
+        state.images.map(im => `<option value="${esc(im.path)}" ${im.path === shot.path ? 'selected' : ''}>${esc(im.folder)}/${esc(im.name)}</option>`)
+      ).join('');
+
+      return `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center" data-shot-key="${esc(targetKey)}">
+          <div class="sm:col-span-4 aspect-video bg-slate-950 border border-slate-800 rounded-lg overflow-hidden flex items-center justify-center">
+            ${url ? `<img src="${esc(url)}" class="w-full h-full object-contain" />` : `<span class="text-[11px] text-slate-500">No screenshot</span>`}
+          </div>
+          <div class="sm:col-span-8 space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <select data-shot-select="${esc(targetKey)}" class="flex-1 min-w-[160px] bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none">
+                ${options}
+              </select>
+              <button type="button" data-shot-upload="${esc(targetKey)}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200" title="Upload a replacement image">
+                ↑ Upload
+              </button>
+              <button type="button" data-shot-capture-swap="${esc(targetKey)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300" title="Swap image from a Capture Studio session">
+                📷 Capture
+              </button>
+              <button type="button" data-shot-video-frame="${esc(targetKey)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-[11px] font-semibold text-indigo-300" title="Grab a frame at any timestamp from a video clip">
+                🎬 Video Frame
+              </button>
+              <button type="button" data-shot-annotate="${esc(targetKey)}" ${!shot.path ? 'disabled' : ''}
+                class="px-2.5 py-1.5 rounded-lg bg-orange-600/20 hover:bg-orange-600/35 border border-orange-500/40 text-[11px] font-semibold text-orange-300 disabled:opacity-40" title="Add numbered badges and directional arrows">
+                🎯 Badges / Arrows (${annotLabel})
+              </button>
+            </div>
+            ${shot.source_video ? `<div class="text-[10px] font-mono text-indigo-300/90">Extracted from ${esc(shot.source_video.media_name)} @ ${shot.source_video.timestamp_sec}s</div>` : ''}
+            <input type="text" data-shot-caption="${esc(targetKey)}" value="${esc(shot.caption || '')}" placeholder="Figure caption (e.g. Écran de connexion)..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+      `;
+    }
+
+    function getShotByKey(key) {
+      const cfg = state.config;
+      if (key === 'login') return cfg.general_features.login.screenshot;
+      if (key === 'overview') return cfg.general_features.interface_overview.screenshot;
+      const m = key.match(/^mod-(\d+)-act-(\d+)-shot-(\d+)$/);
+      if (m) {
+        return cfg.modules[Number(m[1])].actions[Number(m[2])].screenshots[Number(m[3])];
+      }
+      return null;
+    }
+
+    function renderAll() {
+      const cfg = state.config;
+      if (!cfg) return;
+
+      document.getElementById('fAppName').value = cfg.app_name || '';
+      document.getElementById('fSubtitle').value = cfg.subtitle || '';
+      document.getElementById('fRecipient').value = cfg.recipient || 'PAD';
+      document.getElementById('fVersion').value = cfg.version || '';
+      document.getElementById('fDate').value = cfg.date || '';
+      const logoUrl = pathToImgUrl(cfg.logo_path || 'assets/pad_logo.png');
+      if (logoUrl) document.getElementById('logoPreviewImg').src = `${logoUrl}?t=${Date.now()}`;
+
+      const banner = document.getElementById('videoStagingBanner');
+      if (cfg.source_video_project) {
+        banner.classList.remove('hidden');
+        document.getElementById('videoStagingProjectName').textContent = cfg.source_video_project;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Sync styling & layout controls
+      const incGen = !!cfg.include_general_features;
+      const modSecNum = incGen ? 3 : 2;
+      const annexSecNum = incGen ? 4 : 3;
+      const modTitle = cfg.modules_section_title || (incGen ? 'Modules et actions métier' : 'Parcours applicatif');
+      document.getElementById('fIncludeGeneral').checked = incGen;
+      document.getElementById('sec-general').classList.toggle('hidden', !incGen);
+      document.getElementById('navGeneralLink').classList.toggle('hidden', !incGen);
+      document.getElementById('navModulesLink').textContent = `${modSecNum}. ${modTitle}`;
+      document.getElementById('modulesSectionHeading').textContent = `${modSecNum}. ${modTitle}`;
+
+      // Closing Page ("Bonne compréhension") fields
+      document.getElementById('fClosingEnabled').checked = !!cfg.closing_page.enabled;
+      document.getElementById('fClosingBadge').value = cfg.closing_page.badge || '';
+      document.getElementById('fClosingTitle').value = cfg.closing_page.title || '';
+      document.getElementById('fClosingMessage').value = cfg.closing_page.message || '';
+      document.getElementById('fClosingSupport').value = cfg.closing_page.support_note || '';
+
+      document.getElementById('fStyleFont').value = cfg.styling.font_family;
+      document.getElementById('fStyleStepSize').value = String(Math.round(cfg.styling.steps_font_size_pt || 12));
+      document.getElementById('fStyleStepColor').value = cfg.styling.steps_highlight_color || '#EA580C';
+      document.getElementById('fStyleStepDesign').value = cfg.styling.steps_design || 'tinted_card';
+      renderLiveStepsPreview();
+
+      // Version history rows
+      document.getElementById('versionRowsContainer').innerHTML = cfg.version_history.map((r, i) => `
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <input type="text" data-ver-idx="${i}" data-ver-f="version" value="${esc(r.version)}" placeholder="1.0" class="col-span-2 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white" />
+          <input type="text" data-ver-idx="${i}" data-ver-f="date" value="${esc(r.date)}" placeholder="DD/MM/YYYY" class="col-span-2 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white" />
+          <input type="text" data-ver-idx="${i}" data-ver-f="author" value="${esc(r.author)}" placeholder="Auteur" class="col-span-3 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white" />
+          <input type="text" data-ver-idx="${i}" data-ver-f="description" value="${esc(r.description)}" placeholder="Description" class="col-span-4 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white" />
+          <button type="button" data-del-ver="${i}" class="col-span-1 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 text-xs">✕</button>
+        </div>
+      `).join('');
+
+      // Intro
+      document.getElementById('fIntroSummary').value = cfg.introduction.summary || '';
+      document.getElementById('fIntroObjectives').value = (cfg.introduction.objectives || []).join('\n');
+
+      // General Features
+      document.getElementById('fLoginUrl').value = cfg.general_features.login.url || '';
+      document.getElementById('fLoginDesc').value = cfg.general_features.login.description || '';
+      document.getElementById('fLoginSteps').value = (cfg.general_features.login.steps || []).join('\n');
+      document.getElementById('loginShotBox').innerHTML = renderScreenshotEditorHTML(cfg.general_features.login.screenshot, 'login');
+
+      document.getElementById('fOvIntro').value = cfg.general_features.interface_overview.intro || '';
+      document.getElementById('fOvHeader').value = cfg.general_features.interface_overview.general_info_header || '';
+      document.getElementById('fOvMenu').value = cfg.general_features.interface_overview.main_menu || '';
+      document.getElementById('fOvQuick').value = cfg.general_features.interface_overview.quick_links || '';
+      document.getElementById('overviewShotBox').innerHTML = renderScreenshotEditorHTML(cfg.general_features.interface_overview.screenshot, 'overview');
+
+      // Toolbar Legend
+      document.getElementById('toolbarRowsContainer').innerHTML = cfg.general_features.toolbar_legend.map((tb, i) => `
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <input type="text" data-tb-idx="${i}" data-tb-f="symbol" value="${esc(tb.symbol || '')}" placeholder="✓" class="col-span-1 text-center bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white" />
+          <input type="text" data-tb-idx="${i}" data-tb-f="label" value="${esc(tb.label || '')}" placeholder="Nom bouton" class="col-span-3 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <input type="text" data-tb-idx="${i}" data-tb-f="description" value="${esc(tb.description || '')}" placeholder="Description en 1 phrase" class="col-span-7 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <button type="button" data-del-tb="${i}" class="col-span-1 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 text-xs">✕</button>
+        </div>
+      `).join('');
+
+      // Modules & Actions
+      document.getElementById('modulesContainer').innerHTML = cfg.modules.map((mod, mIdx) => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2.5 flex-1">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold">${modSecNum}.${mIdx + 1}</span>
+              <input type="text" data-mod-idx="${mIdx}" data-mod-f="name" value="${esc(mod.name || '')}" placeholder="Nom du module..."
+                class="flex-1 bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-3 py-1.5 text-sm font-bold text-white focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-move-mod-up="${mIdx}" ${mIdx === 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs text-slate-200" title="Move Module Up">↑</button>
+              <button type="button" data-move-mod-down="${mIdx}" ${mIdx === cfg.modules.length - 1 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs text-slate-200" title="Move Module Down">↓</button>
+              <button type="button" data-del-mod="${mIdx}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-xs font-semibold text-rose-300">Delete Module</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Contexte du module</label>
+              <textarea rows="2" data-mod-idx="${mIdx}" data-mod-f="context" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">${esc(mod.context || '')}</textarea>
+            </div>
+            <div class="space-y-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Acteurs impliqués (séparés par virgule)</label>
+                <input type="text" data-mod-idx="${mIdx}" data-mod-f="actors" value="${esc((mod.actors || []).join(', '))}" placeholder="Agent Courrier, Chef de Service"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Étapes du workflow (optionnel, séparées par virgule)</label>
+                <input type="text" data-mod-idx="${mIdx}" data-mod-f="workflow_steps" value="${esc((mod.workflow_steps || []).join(', '))}" placeholder="Réception, Enregistrement, Validation"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Écrans &amp; Actions (${mod.actions.length})</span>
+              <button type="button" data-add-act="${mIdx}" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-xs font-semibold text-blue-300">+ Add Action / Screen</button>
+            </div>
+
+            ${mod.actions.map((act, aIdx) => {
+              const isDesc = act.content_mode === 'description';
+              const stepNumLabel = (cfg.single_flow && cfg.modules.length === 1)
+                ? `${modSecNum}.${aIdx + 1}`
+                : `${modSecNum}.${mIdx + 1}.${aIdx + 1}`;
+              return `
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                    <span class="text-xs font-mono font-bold text-blue-400">${stepNumLabel}</span>
+                    <input type="text" data-act-m="${mIdx}" data-act-a="${aIdx}" data-act-f="title" value="${esc(act.title || '')}" placeholder="Titre de l'action ou de l'écran..."
+                      class="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus:outline-none" />
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="inline-flex rounded-lg bg-slate-900 border border-slate-700 p-0.5" title="Choose whether this slide renders as highlighted Steps or Screen Description">
+                      <button type="button" data-act-mode-m="${mIdx}" data-act-mode-a="${aIdx}" data-act-mode-val="steps"
+                        class="px-2 py-1 rounded-md text-[11px] font-bold transition ${!isDesc ? 'bg-orange-600 text-white' : 'text-slate-400 hover:text-white'}">
+                        📋 Étapes
+                      </button>
+                      <button type="button" data-act-mode-m="${mIdx}" data-act-mode-a="${aIdx}" data-act-mode-val="description"
+                        class="px-2 py-1 rounded-md text-[11px] font-bold transition ${isDesc ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}">
+                        📝 Description
+                      </button>
+                    </div>
+                    <button type="button" data-move-act-up-m="${mIdx}" data-move-act-up-a="${aIdx}" ${aIdx === 0 ? 'disabled' : ''} class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[11px] text-slate-200" title="Move Up">↑</button>
+                    <button type="button" data-move-act-down-m="${mIdx}" data-move-act-down-a="${aIdx}" ${aIdx === mod.actions.length - 1 ? 'disabled' : ''} class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[11px] text-slate-200" title="Move Down">↓</button>
+                    <button type="button" data-del-act-m="${mIdx}" data-del-act-a="${aIdx}" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-[11px] text-rose-300">Delete</button>
+                  </div>
+                </div>
+
+                ${!isDesc ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Acteur</label>
+                    <input type="text" data-act-m="${mIdx}" data-act-a="${aIdx}" data-act-f="actor" value="${esc(act.actor || '')}" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Prérequis (laisser vide → Ø)</label>
+                    <input type="text" data-act-m="${mIdx}" data-act-a="${aIdx}" data-act-f="prerequisites" value="${esc(act.prerequisites || '')}" placeholder="Ø" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-orange-300 mb-1">Étapes numérotées — mises en valeur dans le PDF (1 étape par ligne)</label>
+                  <textarea rows="3" data-act-m="${mIdx}" data-act-a="${aIdx}" data-act-f="steps" class="w-full bg-slate-900 border border-orange-500/35 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 leading-relaxed">${esc((act.steps || []).join('\n'))}</textarea>
+                </div>
+                ` : `
+                <div>
+                  <label class="block text-[11px] font-semibold text-blue-300 mb-1">Description de ce qui apparaît sur cette page / cet écran</label>
+                  <textarea rows="3" data-act-m="${mIdx}" data-act-a="${aIdx}" data-act-f="description" class="w-full bg-slate-900 border border-blue-500/35 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 leading-relaxed">${esc(act.description || '')}</textarea>
+                </div>
+                `}
+
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-semibold text-slate-400">Captures d'écran annotées (badges &amp; flèches)</label>
+                    <button type="button" data-add-shot-m="${mIdx}" data-add-shot-a="${aIdx}" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200">+ Add Screenshot</button>
+                  </div>
+                  ${act.screenshots.map((shot, sIdx) => `
+                    <div class="relative">
+                      ${renderScreenshotEditorHTML(shot, `mod-${mIdx}-act-${aIdx}-shot-${sIdx}`)}
+                      ${act.screenshots.length > 1 ? `<button type="button" data-del-shot-m="${mIdx}" data-del-shot-a="${aIdx}" data-del-shot-s="${sIdx}" class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">✕</button>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+
+                ${!isDesc ? `
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Résultat final (optionnel)</label>
+                  <input type="text" data-act-m="${mIdx}" data-act-a="${aIdx}" data-act-f="final_result" value="${esc(act.final_result || '')}" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-emerald-200" />
+                </div>
+                ` : ''}
+              </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // User Profile Appendix Table
+      document.getElementById('profileRowsContainer').innerHTML = cfg.user_profile_actions.map((row, i) => `
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <input type="text" data-prof-idx="${i}" data-prof-f="module" value="${esc(row.module || '')}" placeholder="Module" class="col-span-3 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <input type="text" data-prof-idx="${i}" data-prof-f="sub_module" value="${esc(row.sub_module || '')}" placeholder="Sous-module" class="col-span-3 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <input type="text" data-prof-idx="${i}" data-prof-f="action" value="${esc(row.action || '')}" placeholder="Action" class="col-span-5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <button type="button" data-del-prof="${i}" class="col-span-1 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 text-xs">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ---------------- Interactive Annotator Modal (Badges + Arrows) ----------------
+    function setAnnotTool(tool) {
+      state.annotTool = tool === 'arrow' ? 'arrow' : 'badge';
+      const bBadge = document.getElementById('btnToolBadge');
+      const bArrow = document.getElementById('btnToolArrow');
+      const hint = document.getElementById('annotToolHint');
+      if (state.annotTool === 'badge') {
+        bBadge.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-orange-600 text-white transition';
+        bArrow.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition';
+        hint.textContent = 'Badge mode: click anywhere to place numbered circles (1, 2, 3...).';
+      } else {
+        bBadge.className = 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition';
+        bArrow.className = 'px-2.5 py-1 rounded-md text-xs font-bold bg-orange-600 text-white transition';
+        hint.textContent = 'Arrow mode: click and drag from start point to the UI element you want to point at.';
+      }
+    }
+    document.getElementById('btnToolBadge').addEventListener('click', () => setAnnotTool('badge'));
+    document.getElementById('btnToolArrow').addEventListener('click', () => setAnnotTool('arrow'));
+
+    function openAnnotator(shotKey) {
+      const shot = getShotByKey(shotKey);
+      if (!shot || !shot.path) return;
+      state.annotContext = shotKey;
+      state.annotDraftCallouts = JSON.parse(JSON.stringify(shot.callouts || []));
+      state.annotDraftArrows = JSON.parse(JSON.stringify(shot.arrows || []));
+      state.annotHistory = [
+        ...state.annotDraftCallouts.map(() => 'badge'),
+        ...state.annotDraftArrows.map(() => 'arrow'),
+      ];
+      state.annotDragStart = null;
+      state.annotDragCurrent = null;
+      document.getElementById('annotColorPicker').value = state.config?.styling?.steps_highlight_color || '#EA580C';
+      setAnnotTool('badge');
+
+      const img = document.getElementById('annotTargetImg');
+      img.src = pathToImgUrl(shot.path);
+      img.onload = () => renderAnnotMarkers();
+      document.getElementById('modalAnnotator').classList.remove('hidden');
+      if (img.complete) renderAnnotMarkers();
+    }
+
+    function _arrowSvgMarkup(a, idx, isPreview = false) {
+      const col = a.color || '#EA580C';
+      const mid = `ah_${idx}_${isPreview ? 'p' : 's'}`;
+      return `
+        <defs>
+          <marker id="${mid}_bg" markerWidth="7" markerHeight="7" refX="5.2" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#ffffff" />
+          </marker>
+          <marker id="${mid}" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto">
+            <polygon points="0 0, 6 3, 0 6" fill="${esc(col)}" />
+          </marker>
+        </defs>
+        <line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}"
+          stroke="#ffffff" stroke-width="11" stroke-linecap="round" opacity="0.92" marker-end="url(#${mid}_bg)" />
+        <line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}"
+          stroke="${esc(col)}" stroke-width="6" stroke-linecap="round" ${isPreview ? 'stroke-dasharray="10 6"' : ''} marker-end="url(#${mid})" />
+      `;
+    }
+
+    function renderAnnotMarkers() {
+      const img = document.getElementById('annotTargetImg');
+      const layer = document.getElementById('annotMarkersLayer');
+      const svg = document.getElementById('annotArrowsSvg');
+      const nw = img.naturalWidth || 1;
+      const nh = img.naturalHeight || 1;
+      const defColor = state.config?.styling?.steps_highlight_color || '#EA580C';
+
+      svg.setAttribute('viewBox', `0 0 ${nw} ${nh}`);
+      let svgHtml = state.annotDraftArrows.map((a, i) => _arrowSvgMarkup(a, i, false)).join('');
+      if (state.annotDragStart && state.annotDragCurrent) {
+        svgHtml += _arrowSvgMarkup(
+          {
+            x1: state.annotDragStart.x,
+            y1: state.annotDragStart.y,
+            x2: state.annotDragCurrent.x,
+            y2: state.annotDragCurrent.y,
+            color: document.getElementById('annotColorPicker').value || defColor,
+          },
+          999,
+          true
+        );
+      }
+      svg.innerHTML = svgHtml;
+
+      layer.innerHTML = state.annotDraftCallouts.map((c, idx) => {
+        const leftPct = (c.x / nw) * 100;
+        const topPct = (c.y / nh) * 100;
+        const bg = c.color || defColor;
+        return `<div class="annot-marker" style="left:${leftPct}%;top:${topPct}%;background:${esc(bg)};">${esc(c.number ?? (idx + 1))}</div>`;
+      }).join('');
+
+      document.getElementById('annotStatusBar').textContent =
+        `${state.annotDraftCallouts.length} badge(s) · ${state.annotDraftArrows.length} arrow(s) · Image: ${nw}×${nh} px`;
+    }
+
+    function _eventToNaturalCoords(e) {
+      const img = document.getElementById('annotTargetImg');
+      const rect = img.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      return { x: Math.round(rx * img.naturalWidth), y: Math.round(ry * img.naturalHeight) };
+    }
+
+    const annotWrap = document.getElementById('annotCanvasWrap');
+    annotWrap.addEventListener('mousedown', (e) => {
+      const pt = _eventToNaturalCoords(e);
+      if (!pt) return;
+      const color = document.getElementById('annotColorPicker').value || '#EA580C';
+      if (state.annotTool === 'badge') {
+        state.annotDraftCallouts.push({
+          number: state.annotDraftCallouts.length + 1,
+          x: pt.x,
+          y: pt.y,
+          color,
+        });
+        state.annotHistory.push('badge');
+        renderAnnotMarkers();
+      } else {
+        state.annotDragStart = pt;
+        state.annotDragCurrent = pt;
+        renderAnnotMarkers();
+      }
+    });
+
+    annotWrap.addEventListener('mousemove', (e) => {
+      if (state.annotTool !== 'arrow' || !state.annotDragStart) return;
+      const pt = _eventToNaturalCoords(e);
+      if (!pt) return;
+      state.annotDragCurrent = pt;
+      renderAnnotMarkers();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (state.annotTool !== 'arrow' || !state.annotDragStart || !state.annotDragCurrent) return;
+      const dx = state.annotDragCurrent.x - state.annotDragStart.x;
+      const dy = state.annotDragCurrent.y - state.annotDragStart.y;
+      if (Math.hypot(dx, dy) >= 14) {
+        state.annotDraftArrows.push({
+          x1: state.annotDragStart.x,
+          y1: state.annotDragStart.y,
+          x2: state.annotDragCurrent.x,
+          y2: state.annotDragCurrent.y,
+          color: document.getElementById('annotColorPicker').value || '#EA580C',
+        });
+        state.annotHistory.push('arrow');
+      }
+      state.annotDragStart = null;
+      state.annotDragCurrent = null;
+      renderAnnotMarkers();
+    });
+
+    document.getElementById('btnAnnotUndo').addEventListener('click', () => {
+      const last = state.annotHistory.pop();
+      if (last === 'arrow') state.annotDraftArrows.pop();
+      else if (last === 'badge') state.annotDraftCallouts.pop();
+      else if (state.annotDraftArrows.length) state.annotDraftArrows.pop();
+      else state.annotDraftCallouts.pop();
+      renderAnnotMarkers();
+    });
+
+    document.getElementById('btnAnnotClear').addEventListener('click', () => {
+      state.annotDraftCallouts = [];
+      state.annotDraftArrows = [];
+      state.annotHistory = [];
+      renderAnnotMarkers();
+    });
+
+    document.getElementById('btnAnnotSave').addEventListener('click', () => {
+      const shot = getShotByKey(state.annotContext);
+      if (shot) {
+        shot.callouts = state.annotDraftCallouts;
+        shot.arrows = state.annotDraftArrows;
+      }
+      document.getElementById('modalAnnotator').classList.add('hidden');
+      renderAll();
+      toast(`Saved ${state.annotDraftCallouts.length} badge(s) and ${state.annotDraftArrows.length} arrow(s).`, 'success');
+    });
+
+    // ---------------- Global Event Wiring ----------------
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+      });
+    });
+
+    // Basic scalar field sync
+    const bindSimple = (id, setter) => {
+      document.getElementById(id).addEventListener('input', (e) => { if (state.config) setter(e.target.value); });
+    };
+    bindSimple('fAppName', v => state.config.app_name = v);
+    bindSimple('fSubtitle', v => state.config.subtitle = v);
+    bindSimple('fRecipient', v => state.config.recipient = v);
+    bindSimple('fVersion', v => state.config.version = v);
+    bindSimple('fDate', v => state.config.date = v);
+    bindSimple('fIntroSummary', v => state.config.introduction.summary = v);
+    bindSimple('fIntroObjectives', v => state.config.introduction.objectives = v.split('\n').map(s => s.trim()).filter(Boolean));
+    bindSimple('fLoginUrl', v => state.config.general_features.login.url = v);
+    bindSimple('fLoginDesc', v => state.config.general_features.login.description = v);
+    bindSimple('fLoginSteps', v => state.config.general_features.login.steps = v.split('\n').map(s => s.trim()).filter(Boolean));
+    bindSimple('fOvIntro', v => state.config.general_features.interface_overview.intro = v);
+    bindSimple('fOvHeader', v => state.config.general_features.interface_overview.general_info_header = v);
+    bindSimple('fOvMenu', v => state.config.general_features.interface_overview.main_menu = v);
+    bindSimple('fOvQuick', v => state.config.general_features.interface_overview.quick_links = v);
+    bindSimple('fClosingBadge', v => state.config.closing_page.badge = v);
+    bindSimple('fClosingTitle', v => state.config.closing_page.title = v);
+    bindSimple('fClosingMessage', v => state.config.closing_page.message = v);
+    bindSimple('fClosingSupport', v => state.config.closing_page.support_note = v);
+    document.getElementById('fClosingEnabled').addEventListener('change', (e) => {
+      if (state.config) state.config.closing_page.enabled = e.target.checked;
+    });
+
+    // Live Visual Preview of Étapes Styling
+    function hexToRgbaCss(hex, alpha) {
+      const c = (hex || '#EA580C').replace('#', '');
+      const r = parseInt(c.slice(0, 2), 16) || 234;
+      const g = parseInt(c.slice(2, 4), 16) || 88;
+      const b = parseInt(c.slice(4, 6), 16) || 12;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function renderLiveStepsPreview() {
+      const el = document.getElementById('liveStepsPreviewBox');
+      if (!el || !state.config) return;
+      const st = state.config.styling || {};
+      const font = st.font_family || '"Segoe UI", Arial, sans-serif';
+      const sizePt = Number(st.steps_font_size_pt || 12);
+      const col = st.steps_highlight_color || '#EA580C';
+      const design = st.steps_design || 'tinted_card';
+      const bg = hexToRgbaCss(col, 0.08);
+      const border = hexToRgbaCss(col, 0.35);
+
+      let boxStyle = `font-family:${font};border-radius:8px;overflow:hidden;`;
+      let headerHtml = '';
+      let listWrapStyle = 'display:flex;flex-direction:column;gap:8px;';
+      let itemStyle = `display:flex;align-items:flex-start;gap:10px;padding:7px 10px;border-radius:6px;background:rgba(255,255,255,0.85);border:1px solid ${border};color:#0f172a;font-size:${sizePt}pt;line-height:1.45;font-weight:500;`;
+
+      if (design === 'bold_banner') {
+        boxStyle += `background:#fff;border:2px solid ${col};`;
+        headerHtml = `<div style="background:${col};color:#fff;padding:6px 12px;font-size:9pt;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">ÉTAPES À SUIVRE</div>`;
+        listWrapStyle += 'padding:10px 12px;';
+      } else if (design === 'minimal_stripe') {
+        boxStyle += `background:#fff;border-left:5px solid ${col};border-radius:0;padding:4px 0 4px 12px;`;
+        headerHtml = `<div style="margin-bottom:6px;"><span style="background:${col};color:#fff;padding:2px 10px;border-radius:999px;font-size:8.5pt;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">ÉTAPES À SUIVRE</span></div>`;
+        itemStyle = `display:flex;align-items:flex-start;gap:10px;padding:5px 0;border-bottom:1px dashed #cbd5e1;color:#0f172a;font-size:${sizePt}pt;line-height:1.45;font-weight:500;`;
+      } else if (design === 'dark_contrast') {
+        boxStyle += `background:#f8fafc;border:1.5px solid #0c2d5c;`;
+        headerHtml = `<div style="background:#0c2d5c;border-bottom:3px solid ${col};padding:6px 12px;"><span style="background:${col};color:#fff;padding:2px 10px;border-radius:999px;font-size:8.5pt;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">ÉTAPES À SUIVRE</span></div>`;
+        listWrapStyle += 'padding:10px 12px;';
+      } else {
+        boxStyle += `background:${bg};border:1.5px solid ${border};border-left:5px solid ${col};padding:10px 12px;`;
+        headerHtml = `<div style="margin-bottom:8px;"><span style="background:${col};color:#fff;padding:2px 10px;border-radius:999px;font-size:8.5pt;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">ÉTAPES À SUIVRE</span></div>`;
+      }
+
+      const badge = (n) => `<span style="flex:0 0 auto;width:24px;height:24px;border-radius:999px;background:${col};color:#fff;font-size:10pt;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:1px;">${n}</span>`;
+      el.innerHTML = `
+        <div style="${boxStyle}">
+          ${headerHtml}
+          <div style="${listWrapStyle}">
+            <div style="${itemStyle}">${badge(1)}<span>Cliquez sur le bouton <strong>Nouveau</strong> pour ouvrir le formulaire.</span></div>
+            <div style="${itemStyle}">${badge(2)}<span>Renseignez les champs requis puis validez l'enregistrement.</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Styling & Section visibility controls
+    document.getElementById('fIncludeGeneral').addEventListener('change', (e) => {
+      if (!state.config) return;
+      state.config.include_general_features = e.target.checked;
+      state.config.modules_section_title = e.target.checked ? 'Modules et actions métier' : 'Parcours applicatif';
+      renderAll();
+    });
+    document.getElementById('fStyleStepDesign').addEventListener('change', (e) => {
+      if (state.config) { state.config.styling.steps_design = e.target.value; renderLiveStepsPreview(); }
+    });
+    document.getElementById('fStyleFont').addEventListener('change', (e) => {
+      if (state.config) { state.config.styling.font_family = e.target.value; renderLiveStepsPreview(); }
+    });
+    document.getElementById('fStyleStepSize').addEventListener('change', (e) => {
+      if (state.config) { state.config.styling.steps_font_size_pt = Number(e.target.value); renderLiveStepsPreview(); }
+    });
+    document.getElementById('fStyleStepColor').addEventListener('input', (e) => {
+      if (state.config) { state.config.styling.steps_highlight_color = e.target.value; renderLiveStepsPreview(); }
+    });
+    document.querySelectorAll('[data-color-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.colorPreset;
+        document.getElementById('fStyleStepColor').value = c;
+        if (state.config) { state.config.styling.steps_highlight_color = c; renderLiveStepsPreview(); }
+      });
+    });
+
+    // Delegated inputs inside main form
+    document.querySelector('main').addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.dataset.verIdx !== undefined) {
+        state.config.version_history[Number(el.dataset.verIdx)][el.dataset.verF] = el.value;
+      } else if (el.dataset.tbIdx !== undefined) {
+        state.config.general_features.toolbar_legend[Number(el.dataset.tbIdx)][el.dataset.tbF] = el.value;
+      } else if (el.dataset.modIdx !== undefined) {
+        const m = state.config.modules[Number(el.dataset.modIdx)];
+        const f = el.dataset.modF;
+        if (f === 'actors' || f === 'workflow_steps') {
+          m[f] = el.value.split(',').map(s => s.trim()).filter(Boolean);
+        } else {
+          m[f] = el.value;
+        }
+      } else if (el.dataset.actM !== undefined) {
+        const a = state.config.modules[Number(el.dataset.actM)].actions[Number(el.dataset.actA)];
+        const f = el.dataset.actF;
+        a[f] = f === 'steps' ? el.value.split('\n').map(s => s.trim()).filter(Boolean) : el.value;
+      } else if (el.dataset.profIdx !== undefined) {
+        state.config.user_profile_actions[Number(el.dataset.profIdx)][el.dataset.profF] = el.value;
+      } else if (el.dataset.shotCaption !== undefined) {
+        const shot = getShotByKey(el.dataset.shotCaption);
+        if (shot) shot.caption = el.value;
+      }
+    });
+
+    document.querySelector('main').addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.dataset.shotSelect !== undefined) {
+        const shot = getShotByKey(el.dataset.shotSelect);
+        if (shot) {
+          shot.path = el.value;
+          renderAll();
+        }
+      }
+    });
+
+    document.querySelector('main').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.delVer !== undefined) {
+        state.config.version_history.splice(Number(btn.dataset.delVer), 1);
+        renderAll();
+      } else if (btn.dataset.delTb !== undefined) {
+        state.config.general_features.toolbar_legend.splice(Number(btn.dataset.delTb), 1);
+        renderAll();
+      } else if (btn.dataset.delMod !== undefined) {
+        state.config.modules.splice(Number(btn.dataset.delMod), 1);
+        renderAll();
+      } else if (btn.dataset.moveModUp !== undefined) {
+        const i = Number(btn.dataset.moveModUp);
+        if (i > 0) {
+          const mods = state.config.modules;
+          [mods[i - 1], mods[i]] = [mods[i], mods[i - 1]];
+          renderAll();
+        }
+      } else if (btn.dataset.moveModDown !== undefined) {
+        const i = Number(btn.dataset.moveModDown);
+        const mods = state.config.modules;
+        if (i < mods.length - 1) {
+          [mods[i], mods[i + 1]] = [mods[i + 1], mods[i]];
+          renderAll();
+        }
+      } else if (btn.dataset.moveActUpM !== undefined) {
+        const m = Number(btn.dataset.moveActUpM), a = Number(btn.dataset.moveActUpA);
+        const acts = state.config.modules[m].actions;
+        if (a > 0) { [acts[a - 1], acts[a]] = [acts[a], acts[a - 1]]; renderAll(); }
+      } else if (btn.dataset.moveActDownM !== undefined) {
+        const m = Number(btn.dataset.moveActDownM), a = Number(btn.dataset.moveActDownA);
+        const acts = state.config.modules[m].actions;
+        if (a < acts.length - 1) { [acts[a], acts[a + 1]] = [acts[a + 1], acts[a]]; renderAll(); }
+      } else if (btn.dataset.actModeVal !== undefined) {
+        const m = Number(btn.dataset.actModeM), a = Number(btn.dataset.actModeA);
+        const act = state.config.modules[m].actions[a];
+        act.content_mode = btn.dataset.actModeVal;
+        if (act.content_mode === 'description' && !act.description && act.steps?.length) {
+          act.description = act.steps.join(' ');
+        } else if (act.content_mode === 'steps' && (!act.steps || !act.steps.length) && act.description) {
+          act.steps = [act.description];
+        }
+        renderAll();
+      } else if (btn.dataset.addAct !== undefined) {
+        state.config.modules[Number(btn.dataset.addAct)].actions.push({
+          title: 'Nouvelle action',
+          actor: 'Utilisateur habilité',
+          prerequisites: '',
+          content_mode: 'steps',
+          description: '',
+          url: '',
+          steps: ['Étape 1'],
+          screenshots: [{ path: '', caption: '', callouts: [], arrows: [] }],
+          final_result: "L'opération est enregistrée avec succès.",
+        });
+        renderAll();
+      } else if (btn.dataset.delActM !== undefined) {
+        state.config.modules[Number(btn.dataset.delActM)].actions.splice(Number(btn.dataset.delActA), 1);
+        renderAll();
+      } else if (btn.dataset.addShotM !== undefined) {
+        state.config.modules[Number(btn.dataset.addShotM)].actions[Number(btn.dataset.addShotA)].screenshots.push({ path: '', caption: '', callouts: [] });
+        renderAll();
+      } else if (btn.dataset.delShotM !== undefined) {
+        state.config.modules[Number(btn.dataset.delShotM)].actions[Number(btn.dataset.delShotA)].screenshots.splice(Number(btn.dataset.delShotS), 1);
+        renderAll();
+      } else if (btn.dataset.delProf !== undefined) {
+        state.config.user_profile_actions.splice(Number(btn.dataset.delProf), 1);
+        renderAll();
+      } else if (btn.dataset.shotUpload !== undefined) {
+        state.uploadCallback = (relPath) => {
+          const shot = getShotByKey(btn.dataset.shotUpload);
+          if (shot) { shot.path = relPath; delete shot.source_video; }
+          renderAll();
+        };
+        document.getElementById('uploadShotInput').click();
+      } else if (btn.dataset.shotCaptureSwap !== undefined) {
+        state.swapCaptureShotKey = btn.dataset.shotCaptureSwap;
+        document.getElementById('modalCaptureImportPdf').classList.remove('hidden');
+        loadPdfCaptureSessions().catch(err => toast(err.message, 'error'));
+      } else if (btn.dataset.shotVideoFrame !== undefined) {
+        openVideoFramePicker(btn.dataset.shotVideoFrame);
+      } else if (btn.dataset.shotAnnotate !== undefined) {
+        openAnnotator(btn.dataset.shotAnnotate);
+      }
+    });
+
+    // Add row buttons
+    document.getElementById('btnAddVersionRow').addEventListener('click', () => {
+      state.config.version_history.push({ version: '1.1', date: new Date().toLocaleDateString('fr-FR'), author: 'DSI (PAD)', description: 'Mise à jour.' });
+      renderAll();
+    });
+    document.getElementById('btnAddToolbarRow').addEventListener('click', () => {
+      state.config.general_features.toolbar_legend.push({ symbol: '•', label: 'Nouveau bouton', description: '' });
+      renderAll();
+    });
+    document.getElementById('btnAddModule').addEventListener('click', () => {
+      state.config.modules.push({
+        name: `Module ${state.config.modules.length + 1}`,
+        context: '',
+        actors: ['Utilisateur habilité'],
+        workflow_steps: [],
+        actions: [{
+          title: 'Nouvelle action',
+          actor: 'Utilisateur habilité',
+          prerequisites: '',
+          steps: ['Étape 1'],
+          screenshots: [{ path: '', caption: '', callouts: [] }],
+          final_result: '',
+        }],
+      });
+      renderAll();
+    });
+    document.getElementById('btnAddProfileRow').addEventListener('click', () => {
+      state.config.user_profile_actions.push({ module: '', sub_module: '', action: '' });
+      renderAll();
+    });
+
+    // Uploads (Replace, Paste Clipboard, Ctrl+V, or Drag & Drop PAD Logo)
+    async function uploadLogoFile(file, sourceLabel = 'updated') {
+      if (!file) return;
+      const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
+      const ext = extMap[file.type] || 'png';
+      const namedFile = file.name ? file : new File([file], `pad_logo.${ext}`, { type: file.type || 'image/png' });
+      const fd = new FormData();
+      fd.append('file', namedFile);
+      try {
+        const res = await api('/api/pdf-manual/upload-logo', { method: 'POST', body: fd });
+        const data = await res.json();
+        state.config.logo_path = data.path;
+        document.getElementById('logoPreviewImg').src = data.url;
+        toast(`PAD logo ${sourceLabel}!`, 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    document.getElementById('btnUploadLogo').addEventListener('click', () => document.getElementById('uploadLogoInput').click());
+    document.getElementById('uploadLogoInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      await uploadLogoFile(file, 'updated');
+    });
+
+    document.getElementById('btnPasteLogo').addEventListener('click', async () => {
+      const zone = document.getElementById('logoDropZone');
+      zone.focus();
+      if (navigator.clipboard && navigator.clipboard.read) {
+        try {
+          const clipItems = await navigator.clipboard.read();
+          for (const item of clipItems) {
+            const imgType = item.types.find(t => t.startsWith('image/'));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              await uploadLogoFile(blob, 'pasted from clipboard');
+              return;
+            }
+          }
+          toast('No image found in clipboard. Copy an image first, then click Paste Logo or press Ctrl+V.', 'error');
+          return;
+        } catch (err) {
+          if (err.name === 'NotAllowedError') {
+            toast('Clipboard permission blocked — press Ctrl+V now to paste your copied logo!', 'info');
+            return;
+          }
+        }
+      }
+      toast('Press Ctrl+V now to paste your copied logo!', 'info');
+    });
+
+    // Direct Ctrl+V paste for copied logo image
+    window.addEventListener('paste', async (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            await uploadLogoFile(file, 'pasted via Ctrl+V');
+            return;
+          }
+        }
+      }
+    });
+
+    // Drag & drop image directly onto logo box
+    const logoDropZone = document.getElementById('logoDropZone');
+    logoDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      logoDropZone.classList.add('border-amber-500', 'bg-amber-500/10');
+    });
+    logoDropZone.addEventListener('dragleave', () => {
+      logoDropZone.classList.remove('border-amber-500', 'bg-amber-500/10');
+    });
+    logoDropZone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      logoDropZone.classList.remove('border-amber-500', 'bg-amber-500/10');
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith('image/')) {
+        await uploadLogoFile(file, 'dropped & saved');
+      } else {
+        toast('Please drop a PNG, JPG, WEBP, or SVG image.', 'error');
+      }
+    });
+
+    document.getElementById('uploadShotInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await api('/api/pdf-manual/upload-screenshot', { method: 'POST', body: fd });
+        const data = await res.json();
+        await loadImages();
+        if (state.uploadCallback) state.uploadCallback(data.path);
+        state.uploadCallback = null;
+        toast(`Uploaded ${data.name}`, 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    // Load Example / Import / Export JSON
+    async function loadExample() {
+      const res = await api('/api/pdf-manual/example-config');
+      state.config = ensureConfigShape(await res.json());
+      renderAll();
+    }
+    document.getElementById('btnLoadExample').addEventListener('click', async () => {
+      try { await loadExample(); toast('Loaded manual_config.example.json', 'success'); }
+      catch (err) { toast(err.message, 'error'); }
+    });
+
+    document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('importJsonInput').click());
+    document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state.config = ensureConfigShape(parsed);
+        renderAll();
+        toast(`Imported ${file.name}`, 'success');
+      } catch (err) { toast(`Invalid JSON: ${err.message}`, 'error'); }
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      if (!state.config) return;
+      const blob = new Blob([JSON.stringify(state.config, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const slug = (state.config.app_name || 'manual').toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+      a.download = `manual_config_${slug}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('Exported manual_config.json', 'success');
+    });
+
+    // Generate PDF
+    function openPdfPreviewModal(pdf) {
+      if (!pdf) return;
+      document.getElementById('pdfPreviewTitle').textContent = pdf.filename;
+      document.getElementById('pdfPreviewMeta').textContent = `${pdf.pages ? pdf.pages + ' pages · ' : ''}${pdf.size_kb} KB`;
+      document.getElementById('btnModalDownloadPdf').href = pdf.download_url;
+      document.getElementById('btnModalDownloadPdf').download = pdf.filename;
+      document.getElementById('pdfPreviewFrame').src = pdf.preview_url;
+      document.getElementById('modalPdfPreview').classList.remove('hidden');
+    }
+
+    document.getElementById('btnPreviewLastPdf').addEventListener('click', () => openPdfPreviewModal(state.lastPdf));
+
+    document.getElementById('btnExportMarkdown').addEventListener('click', async () => {
+      if (!state.config) return;
+      const btn = document.getElementById('btnExportMarkdown');
+      const prevTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Exporting ZIP...';
+      try {
+        const res = await api('/api/pdf-manual/export-markdown', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.config),
+        });
+        const data = await res.json();
+        const a = document.createElement('a');
+        a.href = data.download_url;
+        a.download = data.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast(`Exported ${data.filename} (${data.images_count} images, ${data.size_kb} KB)!`, 'success');
+      } catch (err) {
+        toast(`Markdown export failed: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevTxt;
+      }
+    });
+
+    document.getElementById('btnCleanupPdfAssets').addEventListener('click', async () => {
+      try {
+        const previewRes = await api('/api/pdf-manual/cleanup-assets?dry_run=true', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active_config: state.config }),
+        });
+        const preview = await previewRes.json();
+        if (!preview.count) {
+          toast('All uploaded assets are referenced — nothing to clean up!', 'info');
+          return;
+        }
+        const namesPreview = preview.orphaned_files.slice(0, 8).map(f => `• ${f.name} (${f.size_kb} KB)`).join('\n');
+        const more = preview.count > 8 ? `\n...and ${preview.count - 8} more` : '';
+        if (!confirm(`Found ${preview.count} unreferenced upload(s) (${preview.total_kb} KB):\n\n${namesPreview}${more}\n\nDelete these unused files permanently?`)) {
+          return;
+        }
+        const delRes = await api('/api/pdf-manual/cleanup-assets?dry_run=false', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active_config: state.config }),
+        });
+        const delData = await delRes.json();
+        await loadImages();
+        toast(`Cleaned up ${delData.deleted_count} unused upload(s) (${delData.total_kb} KB freed).`, 'success');
+      } catch (err) {
+        toast(`Cleanup failed: ${err.message}`, 'error');
+      }
+    });
+
+    document.getElementById('btnGeneratePdf').addEventListener('click', async () => {
+      if (!state.config) return;
+      const btn = document.getElementById('btnGeneratePdf');
+      const lbl = document.getElementById('btnGenerateLabel');
+      btn.disabled = true;
+      lbl.textContent = 'Generating PDF...';
+      try {
+        const res = await api('/api/pdf-manual/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.config),
+        });
+        const data = await res.json();
+        state.lastPdf = data;
+        document.getElementById('btnPreviewLastPdf').disabled = false;
+        document.getElementById('lastPdfCard').classList.remove('hidden');
+        document.getElementById('lastPdfMeta').textContent = `${data.filename} (${data.pages || '?'}p, ${data.size_kb} KB)`;
+        document.getElementById('lastPdfDownload').href = data.download_url;
+        document.getElementById('lastPdfDownload').download = data.filename;
+        toast(`Generated ${data.filename} (${data.pages || '?'} pages)!`, 'success');
+        openPdfPreviewModal(data);
+      } catch (err) {
+        toast(`PDF generation failed: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = 'Generate PDF';
+      }
+    });
+
+    async function loadImages() {
+      const res = await api('/api/pdf-manual/images');
+      state.images = (await res.json()).images || [];
+    }
+
+    // ---------------- Capture Studio Picker (PDF Manual) ----------------
+    let pdfCaptureSessions = [];
+
+    function updatePdfCaptureCount() {
+      const n = document.querySelectorAll('#pdfCaptureStepsGrid input[type="checkbox"]:checked').length;
+      document.getElementById('pdfCaptureSelectedCount').textContent = `${n} screenshot${n === 1 ? '' : 's'} selected`;
+    }
+
+    function renderPdfCaptureSteps(sessionName) {
+      const grid = document.getElementById('pdfCaptureStepsGrid');
+      const sess = pdfCaptureSessions.find(s => s.session_name === sessionName);
+      if (!sess || !(sess.steps || []).length) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-500">No captured screenshots found in this session.</div>`;
+        updatePdfCaptureCount();
+        return;
+      }
+      grid.innerHTML = sess.steps.map(st => `
+        <label class="flex flex-col bg-slate-950 border border-slate-800 hover:border-emerald-500/60 rounded-xl overflow-hidden cursor-pointer transition">
+          <div class="aspect-video bg-slate-900 relative">
+            <img src="${esc(st.annotated_url)}" alt="${esc(st.title)}" class="w-full h-full object-contain" />
+            <input type="checkbox" checked data-step-num="${st.step_number}"
+              class="absolute top-2.5 right-2.5 w-4 h-4 accent-emerald-500 cursor-pointer" />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-bold">
+              Step ${st.step_number}
+            </span>
+          </div>
+          <div class="p-3 space-y-1">
+            <div class="text-xs font-bold text-white truncate">${esc(st.title)}</div>
+            <div class="text-[11px] text-slate-400 line-clamp-2">${esc(st.description)}</div>
+          </div>
+        </label>
+      `).join('');
+      grid.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', updatePdfCaptureCount));
+      updatePdfCaptureCount();
+    }
+
+    async function loadPdfCaptureSessions() {
+      const res = await api('/api/pdf-manual/capture-sessions');
+      pdfCaptureSessions = (await res.json()).sessions || [];
+      const sel = document.getElementById('pdfCaptureSessionSelect');
+      if (!pdfCaptureSessions.length) {
+        sel.innerHTML = '<option value="">No Capture Studio sessions yet</option>';
+        document.getElementById('pdfCaptureStepsGrid').innerHTML =
+          `<div class="col-span-full py-10 text-center text-xs text-slate-400">No Capture Studio sessions found yet. Open <a href="/capture-studio" class="text-emerald-400 underline">Capture Studio</a> to capture screenshots first.</div>`;
+        updatePdfCaptureCount();
+        return;
+      }
+      sel.innerHTML = pdfCaptureSessions.map(s =>
+        `<option value="${esc(s.session_name)}">${esc(s.session_name)} (${(s.steps || []).length} screenshots)</option>`
+      ).join('');
+      renderPdfCaptureSteps(sel.value);
+    }
+
+    document.getElementById('btnOpenCaptureImportPdf').addEventListener('click', async () => {
+      state.swapCaptureShotKey = null;
+      document.getElementById('modalCaptureImportPdf').classList.remove('hidden');
+      try { await loadPdfCaptureSessions(); } catch (err) { toast(err.message, 'error'); }
+    });
+    document.getElementById('btnRefreshPdfCapture').addEventListener('click', () => loadPdfCaptureSessions().catch(e => toast(e.message, 'error')));
+    document.getElementById('pdfCaptureSessionSelect').addEventListener('change', (e) => renderPdfCaptureSteps(e.target.value));
+
+    document.getElementById('btnConfirmCaptureImportPdf').addEventListener('click', async () => {
+      const sessionName = document.getElementById('pdfCaptureSessionSelect').value;
+      const stepNums = Array.from(document.querySelectorAll('#pdfCaptureStepsGrid input[type="checkbox"]:checked'))
+        .map(cb => Number(cb.dataset.stepNum));
+      if (!sessionName || !stepNums.length) {
+        toast('Select at least one captured screenshot.', 'error');
+        return;
+      }
+      try {
+        const res = await api('/api/pdf-manual/import-capture-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_name: sessionName,
+            step_numbers: state.swapCaptureShotKey ? [stepNums[0]] : stepNums,
+            module_name: document.getElementById('pdfCaptureModuleName').value.trim(),
+          }),
+        });
+        const data = await res.json();
+        await loadImages();
+        if (state.swapCaptureShotKey) {
+          const shot = getShotByKey(state.swapCaptureShotKey);
+          const importedPath = (data.copied_paths || [])[0];
+          if (shot && importedPath) {
+            shot.path = importedPath;
+            delete shot.source_video;
+          }
+          state.swapCaptureShotKey = null;
+          renderAll();
+          document.getElementById('modalCaptureImportPdf').classList.add('hidden');
+          toast(`Replaced image from Capture Studio (${sessionName})!`, 'success');
+          return;
+        }
+        state.config.modules.push(data.module);
+        (data.module.actions || []).forEach(a => {
+          state.config.user_profile_actions.push({
+            module: data.module.name,
+            sub_module: sessionName,
+            action: a.title,
+          });
+        });
+        renderAll();
+        document.getElementById('modalCaptureImportPdf').classList.add('hidden');
+        toast(`Imported ${data.module.actions.length} annotated action(s) from ${sessionName}!`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    // ---------------- Draft Persistence (Save / Resume) ----------------
+    async function loadDraftsList(selectId = null) {
+      try {
+        const res = await api('/api/pdf-manual/drafts');
+        state.drafts = (await res.json()).drafts || [];
+        const sel = document.getElementById('draftSelect');
+        const active = selectId || state.draftId || '';
+        sel.innerHTML = '<option value="">Saved Drafts...</option>' +
+          state.drafts.map(d =>
+            `<option value="${esc(d.draft_id)}">${esc(d.app_name)} (${esc(d.draft_id)})</option>`
+          ).join('');
+        if (active && state.drafts.some(d => d.draft_id === active)) {
+          sel.value = active;
+        }
+      } catch (_) {}
+    }
+
+    async function loadDraftById(draftId) {
+      const res = await api(`/api/pdf-manual/drafts/${encodeURIComponent(draftId)}`);
+      const data = await res.json();
+      state.draftId = data.draft_id;
+      state.config = ensureConfigShape(data.config);
+      if (data.config.source_video_project) {
+        state.config.source_video_project = data.config.source_video_project;
+      }
+      renderAll();
+      await loadDraftsList(state.draftId);
+      const url = new URL(window.location.href);
+      url.searchParams.set('draft', state.draftId);
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    document.getElementById('draftSelect').addEventListener('change', async (e) => {
+      if (!e.target.value) return;
+      try {
+        await loadDraftById(e.target.value);
+        toast(`Loaded draft "${e.target.value}"`, 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    document.getElementById('btnSaveDraft').addEventListener('click', async () => {
+      if (!state.config) return;
+      const slug = (state.draftId || `${state.config.app_name || 'manual'}_draft`)
+        .toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'manual_draft';
+      try {
+        const res = await api(`/api/pdf-manual/drafts/${encodeURIComponent(slug)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.config),
+        });
+        const data = await res.json();
+        state.draftId = data.draft_id;
+        await loadDraftsList(state.draftId);
+        const url = new URL(window.location.href);
+        url.searchParams.set('draft', state.draftId);
+        window.history.replaceState({}, '', url.toString());
+        toast(`Saved draft "${data.draft_id}" — you can resume editing anytime!`, 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    // ---------------- Video Frame Picker Modal ----------------
+    async function loadVideoClipsForProject(projectName, preferredClip = '', preferredTs = 0.5) {
+      const clipSel = document.getElementById('vfClipSelect');
+      const player = document.getElementById('vfVideoPlayer');
+      const status = document.getElementById('vfStatusText');
+      if (!projectName) {
+        clipSel.innerHTML = '<option value="">No video project selected</option>';
+        player.removeAttribute('src');
+        player.load();
+        return;
+      }
+      const res = await api(`/api/pdf-manual/video-projects/${encodeURIComponent(projectName)}/clips`);
+      const data = await res.json();
+      const clips = data.clips || [];
+      if (!clips.length) {
+        clipSel.innerHTML = '<option value="">No video clips (.mp4/.webm) in this project</option>';
+        player.removeAttribute('src');
+        player.load();
+        status.textContent = 'This project has no video clips in its media/ folder.';
+        return;
+      }
+      clipSel.innerHTML = clips.map(c =>
+        `<option value="${esc(c.name)}" data-url="${esc(c.url)}" data-dur="${c.duration_sec}">${esc(c.name)} (${c.duration_sec}s)</option>`
+      ).join('');
+      if (preferredClip && clips.some(c => c.name === preferredClip)) {
+        clipSel.value = preferredClip;
+      }
+      const opt = clipSel.selectedOptions[0];
+      player.src = opt.dataset.url;
+      document.getElementById('vfTimestampInput').value = Number(preferredTs || 0.5).toFixed(1);
+      player.onloadedmetadata = () => {
+        try { player.currentTime = Math.min(Number(preferredTs || 0.5), Math.max(0, player.duration - 0.1)); } catch (_) {}
+      };
+      status.textContent = `Loaded ${clipSel.value} (${opt.dataset.dur}s) — scrub & extract.`;
+    }
+
+    async function openVideoFramePicker(shotKey) {
+      state.videoFrameShotKey = shotKey;
+      const shot = getShotByKey(shotKey);
+      document.getElementById('modalVideoFramePicker').classList.remove('hidden');
+      try {
+        const res = await api('/api/pdf-manual/video-projects');
+        const projects = (await res.json()).projects || [];
+        const projSel = document.getElementById('vfProjectSelect');
+        if (!projects.length) {
+          projSel.innerHTML = '<option value="">No video projects found</option>';
+          return;
+        }
+        projSel.innerHTML = projects.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+        const preferredProj = shot?.source_video?.project_name || state.config?.source_video_project || projects[0].name;
+        if (projects.some(p => p.name === preferredProj)) projSel.value = preferredProj;
+        await loadVideoClipsForProject(
+          projSel.value,
+          shot?.source_video?.media_name || '',
+          shot?.source_video?.timestamp_sec ?? 0.5
+        );
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    document.getElementById('vfProjectSelect').addEventListener('change', (e) => {
+      loadVideoClipsForProject(e.target.value).catch(err => toast(err.message, 'error'));
+    });
+    document.getElementById('vfClipSelect').addEventListener('change', (e) => {
+      const opt = e.target.selectedOptions[0];
+      const player = document.getElementById('vfVideoPlayer');
+      if (opt && opt.dataset.url) {
+        player.src = opt.dataset.url;
+        document.getElementById('vfTimestampInput').value = '0.5';
+      }
+    });
+    document.getElementById('vfVideoPlayer').addEventListener('timeupdate', (e) => {
+      document.getElementById('vfTimestampInput').value = Number(e.target.currentTime || 0).toFixed(2);
+    });
+    document.getElementById('btnExtractVideoFrame').addEventListener('click', async () => {
+      const project_name = document.getElementById('vfProjectSelect').value;
+      const media_name = document.getElementById('vfClipSelect').value;
+      const timestamp_sec = Number(document.getElementById('vfTimestampInput').value || 0);
+      if (!project_name || !media_name) {
+        toast('Select a video project and clip first.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnExtractVideoFrame');
+      btn.disabled = true;
+      btn.textContent = 'Extracting...';
+      try {
+        const res = await api('/api/pdf-manual/extract-video-frame', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project_name, media_name, timestamp_sec }),
+        });
+        const data = await res.json();
+        await loadImages();
+        const shot = getShotByKey(state.videoFrameShotKey);
+        if (shot) {
+          shot.path = data.path;
+          shot.source_video = data.source_video;
+        }
+        renderAll();
+        document.getElementById('modalVideoFramePicker').classList.add('hidden');
+        toast(`Extracted frame @ ${data.timestamp_sec}s from ${media_name}!`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🎬 Extract & Use Frame';
+      }
+    });
+
+    async function init() {
+      try {
+        await loadImages();
+        await loadDraftsList();
+        const params = new URLSearchParams(window.location.search);
+        const draftParam = params.get('draft');
+        if (draftParam) {
+          await loadDraftById(draftParam);
+          toast(`Loaded editable manual draft "${draftParam}"`, 'success');
+        } else {
+          await loadExample();
+        }
+      } catch (err) {
+        toast(`Init error: ${err.message}`, 'error');
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

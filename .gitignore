@@ -1,0 +1,53 @@
+# ==============================================================================
+# Secrets, Credentials & Local API Caches (NEVER commit)
+# ==============================================================================
+.env
+.env.*
+!.env.example
+.elevenlabs_voices_cache.json
+*.key
+*.pem
+
+# ==============================================================================
+# Python Virtual Environments & Bytecode Caches
+# ==============================================================================
+.venv/
+venv/
+pdf_manual_generator/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# ==============================================================================
+# Heavy Runtime Data & User Artifacts (Preserve folder structure via .gitkeep)
+# ==============================================================================
+projects/*
+!projects/.gitkeep
+projects/*/media/
+projects/*/.build_cache/
+projects/*/*.mp4
+projects/*/*.zip
+projects/*/*.pptx
+
+capture_studio/sessions/*
+!capture_studio/sessions/.gitkeep
+
+pdf_manual_generator/output/*
+!pdf_manual_generator/output/.gitkeep
+pdf_manual_generator/uploads/*
+!pdf_manual_generator/uploads/.gitkeep
+pdf_manual_generator/drafts/*
+!pdf_manual_generator/drafts/.gitkeep
+pdf_manual_generator/_ui_config_*.json
+
+# ==============================================================================
+# Editor / OS Temp Files
+# ==============================================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

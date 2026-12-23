@@ -1,0 +1,186 @@
+{
+  "app_name": "GESCIE v2.0",
+  "subtitle": "Application de Gestion Électronique du Courrier",
+  "recipient": "PAD",
+  "version": "1.0",
+  "date": "23/12/2026",
+  "authors": ["Direction des Systèmes d'Information (PAD)"],
+  "logo_path": "assets/pad_logo.png",
+  "version_history": [
+    {
+      "version": "1.0",
+      "date": "23/12/2026",
+      "author": "Direction des Systèmes d'Information (PAD)",
+      "description": "Création initiale du manuel utilisateur standardisé."
+    }
+  ],
+  "introduction": {
+    "summary": "L'application GESCIE v2.0 permet de moderniser, sécuriser et optimiser la gestion électronique du courrier au sein du Port Autonome de Douala (PAD). Elle couvre l'enregistrement des courriers arrivée et départ, la numérisation des pièces jointes, le suivi des imputations ainsi que la recherche multicritères.",
+    "objectives": [
+      "Centraliser et tracer en temps réel les flux de courriers entrants et sortants.",
+      "Réduire les délais de traitement grâce aux alertes de suivi et de cotation.",
+      "Archiver les documents numérisés (PDF) dans un référentiel sécurisé."
+    ]
+  },
+  "general_features": {
+    "login": {
+      "url": "https://gescie.pad.cm/connexion",
+      "description": "L'accès à l'application s'effectue via un navigateur web moderne à partir du réseau interne ou sécurisé du PAD.",
+      "steps": [
+        "Renseignez votre matricule ou identifiant utilisateur dans le champ dédié.",
+        "Saisissez votre mot de passe confidentiel.",
+        "Cliquez sur le bouton « SE CONNECTER » pour accéder à votre espace de travail."
+      ],
+      "screenshot": {
+        "path": "samples/01_login.png",
+        "caption": "Écran d'authentification et d'accès à l'application GESCIE",
+        "callouts": [
+          { "number": 1, "x": 420, "y": 308, "box": [440, 286, 840, 330] },
+          { "number": 2, "x": 420, "y": 402, "box": [440, 380, 840, 424] },
+          { "number": 3, "x": 420, "y": 486, "box": [440, 460, 840, 512] }
+        ]
+      }
+    },
+    "interface_overview": {
+      "intro": "Une fois authentifié, l'utilisateur accède au tableau de bord principal structuré en trois zones fonctionnelles complémentaires.",
+      "general_info_header": "Affiche le nom de l'application, le module actif ainsi que l'identité et la structure de l'utilisateur connecté.",
+      "main_menu": "Situé à gauche de l'écran, il donne accès aux différents modules habilités : Tableau de bord, Courrier arrivée, Courrier départ, Recherche avancée, Paramétrage et Gestion des utilisateurs.",
+      "quick_links": "La zone centrale synthétise les indicateurs clés du jour (courriers arrivée, départ, en instance, délais échus) ainsi que la liste des derniers courriers traités pour un accès rapide.",
+      "screenshot": {
+        "path": "samples/02_dashboard.png",
+        "caption": "Vue d'ensemble de l'interface principale et du tableau de bord",
+        "callouts": [
+          { "number": 1, "x": 965, "y": 68 },
+          { "number": 2, "x": 225, "y": 185 },
+          { "number": 3, "x": 286, "y": 356 }
+        ]
+      }
+    },
+    "toolbar_legend": [
+      {
+        "symbol": "✓",
+        "label": "Confirmer réception",
+        "description": "Valide la réception physique ou numérique d'un courrier avant sa prise en charge."
+      },
+      {
+        "symbol": "+",
+        "label": "Nouveau courrier",
+        "description": "Ouvre le formulaire permettant de créer un nouvel enregistrement de courrier."
+      },
+      {
+        "symbol": "➜",
+        "label": "Transmettre",
+        "description": "Affecte ou impute le courrier sélectionné à une structure ou un collaborateur destinataire."
+      },
+      {
+        "symbol": "✎",
+        "label": "Modifier",
+        "description": "Permet de mettre à jour les métadonnées d'un courrier existant selon vos droits."
+      },
+      {
+        "symbol": "📄",
+        "label": "Documents PDF",
+        "description": "Permet de consulter, joindre ou télécharger les pièces numérisées associées au dossier."
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "Gestion du courrier arrivée",
+      "context": "Ce module assure la prise en charge complète de tous les courriers reçus par le Port Autonome de Douala, depuis la confirmation de réception jusqu'à l'archivage numérique et la transmission aux services compétents.",
+      "actors": ["Agent du Bureau Courrier", "Secrétaire de Direction", "Directeur / Responsable de Structure"],
+      "workflow_steps": [
+        "Confirmer réception",
+        "Enregistrer le courrier",
+        "Joindre le scan PDF",
+        "Transmettre / Coter",
+        "Clôturer le dossier"
+      ],
+      "actions": [
+        {
+          "title": "Enregistrer un nouveau courrier arrivée",
+          "actor": "Agent du Bureau Courrier",
+          "prerequisites": "Avoir préalablement confirmé la réception du courrier physique et disposer des informations de référence.",
+          "steps": [
+            "Dans le menu principal, cliquez sur « Courrier arrivée », puis sur le bouton « + Nouveau courrier ».",
+            "Renseignez le type de courrier (Ordinaire ou Confidentiel) ainsi que sa référence externe.",
+            "Sélectionnez l'expéditeur, le destinataire interne et saisissez l'objet précis du courrier.",
+            "Cliquez sur le bouton vert « ENREGISTRER » pour valider la création du dossier."
+          ],
+          "screenshots": [
+            {
+              "path": "samples/03_courrier_arrivee.png",
+              "caption": "Formulaire de création d'un nouveau courrier arrivée",
+              "callouts": [
+                { "number": 1, "x": 482, "y": 158, "box": [482, 158, 678, 198] },
+                { "number": 2, "x": 298, "y": 320, "box": [298, 320, 718, 358] },
+                { "number": 3, "x": 298, "y": 488, "box": [298, 488, 1196, 526] },
+                { "number": 4, "x": 980, "y": 590, "box": [980, 590, 1196, 636] }
+              ]
+            }
+          ],
+          "final_result": "Le courrier arrivée est enregistré dans le registre avec un numéro interne unique et apparaît immédiatement dans la liste des courriers à traiter."
+        }
+      ]
+    },
+    {
+      "name": "Recherche avancée et suivi des dossiers",
+      "context": "Le module de recherche avancée permet aux utilisateurs autorisés de retrouver instantanément n'importe quel courrier arrivée ou départ à partir de critères combinés et de consulter ses pièces jointes PDF.",
+      "actors": ["Tout utilisateur habilité", "Chef de Service", "Auditeur / Contrôleur"],
+      "workflow_steps": [
+        "Définir les critères",
+        "Lancer la recherche",
+        "Consulter le dossier",
+        "Ouvrir le PDF joint"
+      ],
+      "actions": [
+        {
+          "title": "Rechercher un courrier et consulter sa pièce numérisée",
+          "actor": "Tout utilisateur habilité",
+          "prerequisites": "",
+          "steps": [
+            "Saisissez un mot-clé, un numéro interne ou une référence dans le champ de recherche.",
+            "Sélectionnez le flux souhaité (Arrivée, Départ ou Tous) et précisez la période de recherche.",
+            "Cliquez sur le bouton « RECHERCHER » pour afficher la liste filtrée des dossiers correspondants.",
+            "Cliquez sur « Ouvrir PDF » sur la ligne du courrier recherché pour visualiser la pièce numérisée."
+          ],
+          "screenshots": [
+            {
+              "path": "samples/04_recherche_avancee.png",
+              "caption": "Écran de recherche avancée multicritères et liste de résultats",
+              "callouts": [
+                { "number": 1, "x": 298, "y": 206, "box": [298, 206, 578, 244] },
+                { "number": 2, "x": 602, "y": 206, "box": [602, 206, 862, 244] },
+                { "number": 3, "x": 1036, "y": 268, "box": [1036, 268, 1208, 308] },
+                { "number": 4, "x": 1086, "y": 432, "box": [1086, 432, 1192, 464] }
+              ]
+            }
+          ],
+          "final_result": "La liste filtrée des courriers s'affiche et le document PDF numérisé s'ouvre dans un nouvel onglet pour consultation ou téléchargement."
+        }
+      ]
+    }
+  ],
+  "user_profile_actions": [
+    {
+      "module": "Tableau de bord",
+      "sub_module": "Vue synthétique",
+      "action": "Consulter les compteurs journaliers et les derniers courriers traités"
+    },
+    {
+      "module": "Courrier arrivée",
+      "sub_module": "Réception & Enregistrement",
+      "action": "Confirmer la réception d'un courrier et créer un nouvel enregistrement"
+    },
+    {
+      "module": "Courrier arrivée",
+      "sub_module": "Traitement & Pièces jointes",
+      "action": "Transmettre un courrier, modifier ses informations et joindre un document PDF"
+    },
+    {
+      "module": "Recherche avancée",
+      "sub_module": "Recherche rapide / multicritères",
+      "action": "Filtrer les courriers par référence, flux ou période et ouvrir les pièces jointes"
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ doc.manual_title }}</title>
+  <style>
+{{ inline_css | safe }}
+    :root {
+      --doc-font: {{ doc.styling.font_family | safe }};
+      --step-font-size: {{ doc.styling.steps_font_size_pt }}pt;
+      --step-accent: {{ doc.styling.steps_highlight_color }};
+      --step-bg: {{ doc.styling.steps_bg_rgba }};
+      --step-border: {{ doc.styling.steps_border_rgba }};
+      --step-item-bg: {{ doc.styling.steps_item_bg_rgba }};
+    }
+  </style>
+</head>
+<body>
+
+{% if render_mode in ('full', 'cover') %}
+<!-- ====================================================================== -->
+<!-- PAGE 1: COVER & DOCUMENT INFO (PAD BRANDING ONLY)                      -->
+<!-- ====================================================================== -->
+<section class="cover-page">
+  <div class="cover-top-stripe"></div>
+
+  <div>
+    <div class="cover-header">
+      {% if doc.logo_uri %}
+      <img src="{{ doc.logo_uri }}" alt="Port Autonome de Douala" class="cover-logo" />
+      {% else %}
+      <div style="font-size:18pt;font-weight:800;color:#0c2d5c;">PORT AUTONOME DE DOUALA</div>
+      {% endif %}
+      <span class="cover-doc-tag">Manuel Utilisateur</span>
+    </div>
+
+    <div class="cover-hero">
+      <div class="cover-kicker">Documentation Applicative Officielle</div>
+      <h1 class="cover-title">{{ doc.manual_title }}</h1>
+      {% if doc.subtitle %}
+      <p class="cover-subtitle">{{ doc.subtitle }}</p>
+      {% endif %}
+
+      <div class="cover-meta-grid">
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Adressé à</div>
+          <div class="cover-meta-value">{{ doc.recipient }}</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Version</div>
+          <div class="cover-meta-value">{{ doc.version }}</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cover-meta-label">Date</div>
+          <div class="cover-meta-value">{{ doc.date }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-version-section">
+    <h2 class="cover-version-title">Version du document</h2>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th style="width: 14%;">Version n°</th>
+          <th style="width: 18%;">Date</th>
+          <th style="width: 26%;">Auteur</th>
+          <th style="width: 42%;">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in doc.version_history %}
+        <tr>
+          <td><strong>{{ row.version }}</strong></td>
+          <td>{{ row.date }}</td>
+          <td>{{ row.author }}</td>
+          <td>{{ row.description }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cover-bottom-stripe"></div>
+</section>
+{% endif %}
+
+{% if render_mode in ('full', 'body') %}
+<!-- ====================================================================== -->
+<!-- AUTO-GENERATED INDEXES: SOMMAIRE & TABLE DES FIGURES (CLICKABLE LINKS) -->
+<!-- ====================================================================== -->
+<section class="index-block {% if render_mode == 'full' %}page-break{% endif %}">
+  <h1 id="toc" class="section-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@toc@@</span>{% endif %}
+    Sommaire
+  </h1>
+  <p class="index-hint">Cliquez sur une rubrique ci-dessous pour accéder directement à la page correspondante.</p>
+  <ul class="toc-list">
+    {% for entry in toc_entries %}
+    <li class="toc-item level-{{ entry.level }}">
+      <a class="toc-link" href="#{{ entry.id }}">
+        <span class="toc-label">{{ entry.label }}</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">{{ page_numbers.get(entry.id, '—') }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if figures %}
+<section class="index-block page-break">
+  <h1 id="lof" class="section-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@lof@@</span>{% endif %}
+    Table des figures
+  </h1>
+  <p class="index-hint">Cliquez sur une figure pour accéder directement à la capture d'écran correspondante.</p>
+  <ul class="toc-list">
+    {% for fig in figures %}
+    <li class="toc-item level-2">
+      <a class="toc-link" href="#{{ fig.id }}">
+        <span class="toc-label"><span class="toc-fig-tag">Figure {{ fig.number }}</span> {{ fig.caption }}</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">{{ page_numbers.get(fig.id, '—') }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<!-- ====================================================================== -->
+<!-- SECTION 1: INTRODUCTION                                                -->
+<!-- ====================================================================== -->
+<section id="sec-1" class="page-break">
+  <h1 class="section-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@sec-1@@</span>{% endif %}
+    <span class="section-num">1.</span> Introduction
+  </h1>
+  {% for para in doc.introduction_paragraphs %}
+  <p>{{ para }}</p>
+  {% endfor %}
+
+  {% if doc.introduction_objectives %}
+  <h3 class="module-subhead">Objectifs principaux</h3>
+  <ul class="intro-list">
+    {% for obj in doc.introduction_objectives %}
+    <li>{{ obj }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<!-- ====================================================================== -->
+<!-- SECTION 2 (OPTIONAL): FONCTIONNALITÉS GÉNÉRALES                        -->
+<!-- ====================================================================== -->
+{% if doc.include_general_features %}
+<section id="sec-2" style="margin-top: 6mm;">
+  <h1 class="section-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@sec-2@@</span>{% endif %}
+    <span class="section-num">2.</span> Fonctionnalités générales
+  </h1>
+
+  <!-- 2.1 Login / Access -->
+  <h2 id="sec-2-1" class="subsection-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@sec-2-1@@</span>{% endif %}
+    2.1 Accès et connexion à l'application
+  </h2>
+  {% if doc.general_features.login.url %}
+  <div class="access-banner">
+    <strong>Lien d'accès :</strong> <span class="access-url">{{ doc.general_features.login.url }}</span>
+  </div>
+  {% endif %}
+  {% if doc.general_features.login.description %}
+  <p>{{ doc.general_features.login.description }}</p>
+  {% endif %}
+
+  {% if doc.general_features.login.steps %}
+  <ol class="steps-list">
+    {% for st in doc.general_features.login.steps %}
+    <li>
+      <span class="step-badge">{{ loop.index }}</span>
+      <span class="step-text">{{ st }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+
+  {% if doc.general_features.login.figure %}
+  {% set fig = doc.general_features.login.figure %}
+  <figure id="{{ fig.id }}" class="doc-figure anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@{{ fig.id }}@@</span>{% endif %}
+    <img src="{{ fig.image_uri }}" alt="{{ fig.caption }}" />
+    <figcaption><span class="fig-num">Figure {{ fig.number }}</span> {{ fig.caption }}</figcaption>
+  </figure>
+  {% endif %}
+
+  <!-- 2.2 Main Interface Overview -->
+  <h2 id="sec-2-2" class="subsection-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@sec-2-2@@</span>{% endif %}
+    2.2 Présentation de l'interface principale
+  </h2>
+  {% if doc.general_features.interface_overview.intro %}
+  <p>{{ doc.general_features.interface_overview.intro }}</p>
+  {% endif %}
+
+  {% if doc.general_features.interface_overview.figure %}
+  {% set fig = doc.general_features.interface_overview.figure %}
+  <figure id="{{ fig.id }}" class="doc-figure anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@{{ fig.id }}@@</span>{% endif %}
+    <img src="{{ fig.image_uri }}" alt="{{ fig.caption }}" />
+    <figcaption><span class="fig-num">Figure {{ fig.number }}</span> {{ fig.caption }}</figcaption>
+  </figure>
+  {% endif %}
+
+  <div class="overview-grid">
+    {% if doc.general_features.interface_overview.general_info_header %}
+    <div class="overview-card">
+      <div class="overview-card-title">Bandeau d'informations générales</div>
+      <p>{{ doc.general_features.interface_overview.general_info_header }}</p>
+    </div>
+    {% endif %}
+    {% if doc.general_features.interface_overview.main_menu %}
+    <div class="overview-card">
+      <div class="overview-card-title">Menu principal de navigation</div>
+      <p>{{ doc.general_features.interface_overview.main_menu }}</p>
+    </div>
+    {% endif %}
+    {% if doc.general_features.interface_overview.quick_links %}
+    <div class="overview-card">
+      <div class="overview-card-title">Accès rapides et activités récentes</div>
+      <p>{{ doc.general_features.interface_overview.quick_links }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 2.3 Toolbar / Icon Legend -->
+  {% if doc.general_features.toolbar_legend %}
+  <h2 id="sec-2-3" class="subsection-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@sec-2-3@@</span>{% endif %}
+    2.3 Légende des icônes et barre d'outils
+  </h2>
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width: 30%;">Icône / Bouton</th>
+        <th style="width: 70%;">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in doc.general_features.toolbar_legend %}
+      <tr>
+        <td class="icon-cell">
+          <span class="icon-chip">
+            {% if item.icon_uri %}
+            <img src="{{ item.icon_uri }}" alt="" class="icon-img" />
+            {% elif item.symbol %}
+            <span>{{ item.symbol }}</span>
+            {% endif %}
+            <span>{{ item.label }}</span>
+          </span>
+        </td>
+        <td>{{ item.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+
+<!-- ====================================================================== -->
+<!-- PARCOURS APPLICATIF / MODULES & ACTIONS (DYNAMIC / REPEATING)          -->
+<!-- ====================================================================== -->
+<section id="sec-3" class="page-break">
+  <h1 class="section-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@sec-3@@</span>{% endif %}
+    <span class="section-num">{{ doc.modules_sec_num }}.</span> {{ doc.modules_sec_title }}
+  </h1>
+
+  {% for mod in doc.modules %}
+  <div id="{{ mod.id }}" class="{% if not loop.first %}page-break{% endif %}">
+    {% if not doc.single_flow %}
+    <h2 class="subsection-title anchor-host">
+      {% if include_anchors %}<span class="pdf-anchor">@@{{ mod.id }}@@</span>{% endif %}
+      {{ doc.modules_sec_num }}.{{ loop.index }} {{ mod.name }}
+    </h2>
+    {% endif %}
+
+    <div class="module-context-box">
+      <div class="module-context-title">Contexte et acteurs impliqués</div>
+      <p style="margin-bottom: 1.5mm;">{{ mod.context }}</p>
+      {% if mod.actors %}
+      <div class="actor-pills">
+        {% for actor in mod.actors %}
+        <span class="actor-pill">{{ actor }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if mod.workflow_figure %}
+    {% set wfig = mod.workflow_figure %}
+    <figure id="{{ wfig.id }}" class="doc-figure anchor-host">
+      {% if include_anchors %}<span class="pdf-anchor">@@{{ wfig.id }}@@</span>{% endif %}
+      <img src="{{ wfig.image_uri }}" alt="{{ wfig.caption }}" />
+      <figcaption><span class="fig-num">Figure {{ wfig.number }}</span> {{ wfig.caption }}</figcaption>
+    </figure>
+    {% elif mod.workflow_steps %}
+    <div class="workflow-diagram">
+      {% for wstep in mod.workflow_steps %}
+      <span class="workflow-step">{{ wstep }}</span>
+      {% if not loop.last %}<span class="workflow-arrow">→</span>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% for act in mod.actions %}
+    <article id="{{ act.id }}" class="action-card {% if act.figures|length > 1 or act.steps|length > 5 %}allow-split{% endif %}">
+      <div class="action-card-header anchor-host">
+        {% if include_anchors %}<span class="pdf-anchor">@@{{ act.id }}@@</span>{% endif %}
+        <span class="action-num-pill">{{ act.num_label }}</span>
+        <span class="action-title-text">{{ act.title }}</span>
+      </div>
+      {% if act.content_mode == 'steps' %}
+      <div class="action-meta-bar">
+        <div class="action-meta-cell">
+          <span class="action-meta-label">Acteur</span>
+          <span>{{ act.actor }}</span>
+        </div>
+        <div class="action-meta-cell">
+          <span class="action-meta-label">Prérequis</span>
+          <span>{{ act.prerequisites }}</span>
+        </div>
+      </div>
+      {% endif %}
+      <div class="action-body">
+        {% if act.url %}
+        <div class="access-banner">
+          <strong>Lien d'accès :</strong> <span class="access-url">{{ act.url }}</span>
+        </div>
+        {% endif %}
+
+        {% if act.content_mode == 'description' %}
+        <div class="screen-description-box">
+          <div class="screen-description-label">Description de l'écran</div>
+          <p class="screen-description-text">{{ act.description }}</p>
+        </div>
+        {% else %}
+        <div class="steps-highlight-box design-{{ doc.styling.steps_design }}">
+          <div class="steps-highlight-header">
+            <span class="steps-highlight-pill">Étapes à suivre</span>
+          </div>
+          <ol class="steps-list">
+            {% for st in act.steps %}
+            <li>
+              <span class="step-badge">{{ loop.index }}</span>
+              <span class="step-text">{{ st }}</span>
+            </li>
+            {% endfor %}
+          </ol>
+        </div>
+        {% endif %}
+
+        {% for fig in act.figures %}
+        <figure id="{{ fig.id }}" class="doc-figure anchor-host">
+          {% if include_anchors %}<span class="pdf-anchor">@@{{ fig.id }}@@</span>{% endif %}
+          <img src="{{ fig.image_uri }}" alt="{{ fig.caption }}" />
+          <figcaption><span class="fig-num">Figure {{ fig.number }}</span> {{ fig.caption }}</figcaption>
+        </figure>
+        {% endfor %}
+
+        {% if act.final_result and act.content_mode == 'steps' %}
+        <div class="action-result">
+          <span class="action-result-label">Résultat final :</span>
+          <span>{{ act.final_result }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+
+<!-- ====================================================================== -->
+<!-- ANNEXE (OPTIONAL): PROFIL TYPE D'UTILISATEUR                           -->
+<!-- ====================================================================== -->
+{% if doc.include_annexe and doc.user_profile_actions %}
+<section id="sec-4" class="page-break">
+  <h1 class="section-title anchor-host">
+    {% if include_anchors %}<span class="pdf-anchor">@@sec-4@@</span>{% endif %}
+    <span class="section-num">{{ doc.annex_sec_num }}.</span> Annexe — Profil type d'utilisateur
+  </h1>
+  <p>Le tableau ci-dessous récapitule l'ensemble des actions accessibles par module et sous-module pour un profil utilisateur standard.</p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width: 26%;">Module</th>
+        <th style="width: 28%;">Sous-module</th>
+        <th style="width: 46%;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in doc.user_profile_actions %}
+      <tr>
+        <td><strong>{{ row.module }}</strong></td>
+        <td>{{ row.sub_module }}</td>
+        <td>{{ row.action }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<!-- ====================================================================== -->
+<!-- EXECUTIVE CLOSING PAGE: BONNE COMPRÉHENSION & PRISE EN MAIN            -->
+<!-- ====================================================================== -->
+{% if doc.closing_page.enabled %}
+<section class="page-break closing-section">
+  <div class="closing-card">
+    {% if doc.logo_uri %}
+    <img src="{{ doc.logo_uri }}" alt="Port Autonome de Douala" class="closing-logo" />
+    {% endif %}
+    <div class="closing-badge">{{ doc.closing_page.badge }}</div>
+    <h2 class="closing-title">{{ doc.closing_page.title }}</h2>
+    <div class="closing-divider"></div>
+    <p class="closing-message">{{ doc.closing_page.message }}</p>
+    {% if doc.closing_page.support_note %}
+    <div class="closing-support-box">{{ doc.closing_page.support_note }}</div>
+    {% endif %}
+    <div class="closing-meta-strip">
+      {{ doc.manual_title }} · Version {{ doc.version }}{% if doc.date %} · {{ doc.date }}{% endif %} · {{ doc.recipient }}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+</body>
+</html>

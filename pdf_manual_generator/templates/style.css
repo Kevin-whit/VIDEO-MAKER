@@ -1,0 +1,984 @@
+/* ============================================================================
+   Port Autonome de Douala (PAD) — Standardized Enterprise User Manual Styles
+   Compatible with Chromium (Playwright PDF) & WeasyPrint CSS Paged Media
+   ============================================================================ */
+
+:root {
+  --pad-navy: #0c2d5c;
+  --pad-blue: #1d4ed8;
+  --pad-sky: #e0edff;
+  --pad-gold: #d99b26;
+  --pad-orange: #ea580c;
+  --pad-green: #15803d;
+  --pad-green-bg: #f0fdf4;
+  --ink: #0f172a;
+  --ink-secondary: #334155;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+  --surface: #f8fafc;
+  --white: #ffffff;
+  --doc-font: "Segoe UI", "Calibri", "Helvetica Neue", Arial, sans-serif;
+  --step-font-size: 12pt;
+  --step-accent: #ea580c;
+  --step-bg: rgba(234, 88, 12, 0.08);
+  --step-border: rgba(234, 88, 12, 0.34);
+  --step-item-bg: rgba(234, 88, 12, 0.04);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 22mm 11.5mm 17mm 11.5mm;
+}
+
+@page cover {
+  size: A4 portrait;
+  margin: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--doc-font);
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--white);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Invisible pagination anchor token for exact 2-pass PDF page detection */
+.pdf-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 1pt;
+  line-height: 1pt;
+  color: rgba(255, 255, 255, 0.01);
+  pointer-events: none;
+  user-select: none;
+}
+
+.anchor-host {
+  position: relative;
+}
+
+.page-break {
+  break-before: page;
+  page-break-before: always;
+}
+
+/* ============================================================================
+   COVER PAGE (Page 1 — Clean PAD Branding Only)
+   ============================================================================ */
+
+.cover-page {
+  page: cover;
+  width: 210mm;
+  min-height: 296mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18mm 18mm 16mm 18mm;
+  background:
+    linear-gradient(180deg, #f8fbff 0%, #ffffff 34%, #ffffff 84%, #f1f5f9 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-top-stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8mm;
+  background: linear-gradient(90deg, var(--pad-navy) 0%, var(--pad-blue) 70%, var(--pad-gold) 100%);
+}
+
+.cover-bottom-stripe {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 5mm;
+  background: linear-gradient(90deg, var(--pad-navy) 0%, var(--pad-gold) 100%);
+}
+
+.cover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6mm;
+  padding-bottom: 8mm;
+  border-bottom: 2px solid var(--border-light);
+}
+
+.cover-logo {
+  max-height: 26mm;
+  max-width: 90mm;
+  object-fit: contain;
+}
+
+.cover-doc-tag {
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pad-navy);
+  background: var(--pad-sky);
+  border: 1px solid #bfdbfe;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.cover-hero {
+  margin-top: 20mm;
+  margin-bottom: 16mm;
+  padding-left: 10mm;
+  border-left: 5px solid var(--pad-gold);
+}
+
+.cover-kicker {
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--pad-blue);
+  margin-bottom: 4mm;
+}
+
+.cover-title {
+  font-size: 27pt;
+  font-weight: 800;
+  line-height: 1.18;
+  color: var(--pad-navy);
+  margin: 0 0 5mm 0;
+}
+
+.cover-subtitle {
+  font-size: 12.5pt;
+  color: var(--ink-secondary);
+  margin: 0 0 10mm 0;
+  max-width: 150mm;
+}
+
+.cover-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5mm;
+  margin-top: 8mm;
+}
+
+.cover-meta-item {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 9px 14px;
+}
+
+.cover-meta-label {
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.cover-meta-value {
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: var(--pad-navy);
+  margin-top: 2px;
+}
+
+.cover-version-section {
+  margin-top: auto;
+  margin-bottom: 6mm;
+}
+
+.cover-version-title {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--pad-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 3mm 0;
+}
+
+/* ============================================================================
+   TYPOGRAPHY & SECTION HEADINGS
+   ============================================================================ */
+
+h1.section-title {
+  font-size: 16pt;
+  font-weight: 800;
+  color: var(--pad-navy);
+  margin: 0 0 5mm 0;
+  padding-bottom: 2.5mm;
+  border-bottom: 2.5px solid var(--pad-navy);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.section-num {
+  color: var(--pad-gold);
+  font-weight: 800;
+}
+
+h2.subsection-title {
+  font-size: 12.5pt;
+  font-weight: 700;
+  color: var(--pad-navy);
+  margin: 6mm 0 3mm 0;
+  padding-left: 3.5mm;
+  border-left: 3.5px solid var(--pad-blue);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h3.module-subhead {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 4mm 0 2mm 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 3mm 0;
+  text-align: justify;
+}
+
+/* ============================================================================
+   INDEXES: SOMMAIRE & TABLE DES FIGURES
+   ============================================================================ */
+
+.index-block {
+  margin-bottom: 8mm;
+}
+
+.index-hint {
+  font-size: 9pt;
+  color: var(--muted);
+  margin: -2mm 0 4.5mm 0;
+  font-style: italic;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.toc-link {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  text-decoration: none;
+  color: inherit;
+  padding: 2.3mm 2mm;
+  border-radius: 5px;
+}
+
+.toc-item.level-1 .toc-link {
+  font-weight: 800;
+  color: var(--pad-navy);
+  font-size: 11pt;
+  padding-top: 3.2mm;
+  padding-bottom: 2.5mm;
+  background: #f8fbff;
+  border-left: 3.5px solid var(--pad-navy);
+  margin-top: 2mm;
+  padding-left: 3mm;
+}
+
+.toc-item.level-2 .toc-link {
+  padding-left: 6mm;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 10pt;
+}
+
+.toc-item.level-3 .toc-link {
+  padding-left: 12mm;
+  font-weight: 400;
+  color: var(--ink-secondary);
+  font-size: 9.5pt;
+}
+
+.toc-label {
+  flex: 0 1 auto;
+}
+
+.toc-fig-tag {
+  display: inline-block;
+  background: var(--pad-sky);
+  color: var(--pad-navy);
+  border: 1px solid #bfdbfe;
+  font-size: 8.5pt;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+
+.toc-dots {
+  flex: 1 1 auto;
+  border-bottom: 1.5px dotted #cbd5e1;
+  margin: 0 6px 3px 6px;
+  min-width: 14px;
+}
+
+.toc-page {
+  flex: 0 0 auto;
+  font-weight: 800;
+  color: var(--pad-navy);
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 8.8pt;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   TABLES (Version, Toolbar Legend, User Profile Appendix)
+   ============================================================================ */
+
+table.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3mm 0 5mm 0;
+  font-size: 9.2pt;
+}
+
+table.doc-table thead {
+  display: table-header-group;
+}
+
+table.doc-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+table.doc-table th {
+  background: var(--pad-navy);
+  color: var(--white);
+  font-weight: 700;
+  text-align: left;
+  padding: 7px 10px;
+  border: 1px solid var(--pad-navy);
+  font-size: 8.8pt;
+  letter-spacing: 0.02em;
+}
+
+table.doc-table td {
+  padding: 6.5px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--ink);
+}
+
+table.doc-table tbody tr:nth-child(even) td {
+  background: var(--surface);
+}
+
+.icon-cell {
+  width: 28%;
+  font-weight: 700;
+  color: var(--pad-navy);
+  white-space: nowrap;
+}
+
+.icon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--pad-sky);
+  border: 1px solid #bfdbfe;
+  color: var(--pad-navy);
+  padding: 2px 9px;
+  border-radius: 5px;
+  font-size: 8.8pt;
+  font-weight: 700;
+}
+
+.icon-img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* ============================================================================
+   GENERAL FEATURES: INTERFACE OVERVIEW CARDS
+   ============================================================================ */
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3mm;
+  margin: 3mm 0 5mm 0;
+}
+
+.overview-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-left: 3.5px solid var(--pad-navy);
+  border-radius: 6px;
+  padding: 3mm 4mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.overview-card-title {
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: var(--pad-navy);
+  margin-bottom: 1.5mm;
+}
+
+.overview-card p {
+  margin: 0;
+  font-size: 9.3pt;
+  color: var(--ink-secondary);
+}
+
+.access-banner {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 2.5mm 4mm;
+  margin-bottom: 3.5mm;
+  font-size: 9.3pt;
+  color: var(--pad-navy);
+  break-inside: avoid;
+}
+
+.access-url {
+  font-family: "Consolas", "Courier New", monospace;
+  font-weight: 700;
+  color: var(--pad-blue);
+}
+
+/* ============================================================================
+   FIGURES & ANNOTATED SCREENSHOTS
+   ============================================================================ */
+
+figure.doc-figure {
+  margin: 3mm 0 3.5mm 0;
+  padding: 1.5mm;
+  background: var(--white);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.09);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figure.doc-figure img {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  max-height: 162mm;
+  height: auto;
+  object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  border-radius: 4px;
+  border: 1px solid var(--border-light);
+}
+
+figure.doc-figure figcaption {
+  margin-top: 2.2mm;
+  padding-bottom: 0.8mm;
+  font-size: 9.2pt;
+  color: var(--ink-secondary);
+  font-style: italic;
+}
+
+.fig-num {
+  display: inline-block;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 8.4pt;
+  color: var(--white);
+  background: var(--pad-navy);
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  margin-right: 5px;
+}
+
+/* ============================================================================
+   MODULES, CONTEXT, WORKFLOW & ACTION CARDS
+   ============================================================================ */
+
+.module-context-box {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--pad-gold);
+  border-radius: 6px;
+  padding: 3.5mm 4.5mm;
+  margin: 2.5mm 0 4.5mm 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.module-context-title {
+  font-size: 9.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pad-navy);
+  margin-bottom: 2mm;
+}
+
+.actor-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2.5mm;
+}
+
+.actor-pill {
+  display: inline-block;
+  background: var(--pad-navy);
+  color: var(--white);
+  font-size: 8.3pt;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Built-in horizontal workflow diagram (wraps cleanly for long flows) */
+.workflow-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 5px 4px;
+  margin: 2.5mm 0 4mm 0;
+  padding: 3mm 3.5mm;
+  background: #f8fbff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.workflow-step {
+  background: var(--white);
+  border: 1.5px solid var(--pad-blue);
+  color: var(--pad-navy);
+  font-size: 7.9pt;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.workflow-arrow {
+  color: var(--pad-gold);
+  font-weight: 900;
+  font-size: 12pt;
+}
+
+/* Action Card */
+.action-card {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  margin: 3.5mm 0 5.5mm 0;
+  background: var(--white);
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(12, 45, 92, 0.06);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Allow multi-screenshot action cards to break cleanly between figures if taller than 1 page */
+.action-card.allow-split {
+  break-inside: auto;
+  page-break-inside: auto;
+}
+
+.action-card-header {
+  background: linear-gradient(90deg, var(--pad-navy) 0%, #15407d 100%);
+  color: var(--white);
+  padding: 3mm 4mm;
+  font-size: 11.2pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 2.5px solid var(--pad-gold);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.action-num-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 9.5pt;
+  font-weight: 800;
+  padding: 1.5px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.action-title-text {
+  flex: 1 1 auto;
+}
+
+.action-meta-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--surface);
+  font-size: 9.2pt;
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+.action-meta-cell {
+  padding: 2.2mm 4mm;
+}
+
+.action-meta-cell:first-child {
+  border-right: 1px solid var(--border-light);
+}
+
+.action-meta-label {
+  font-weight: 800;
+  color: var(--pad-navy);
+  text-transform: uppercase;
+  font-size: 7.8pt;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 1px;
+}
+
+.action-body {
+  padding: 3mm 3.5mm 3.5mm 3.5mm;
+}
+
+.action-block-label {
+  font-size: 8.6pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pad-navy);
+  margin: 0 0 2mm 0;
+  break-after: avoid;
+}
+
+.steps-highlight-box {
+  background: var(--step-bg);
+  border: 1.5px solid var(--step-border);
+  border-left: 5px solid var(--step-accent);
+  border-radius: 8px;
+  padding: 3.5mm 4.5mm 3mm 4.5mm;
+  margin: 0 0 4mm 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Design Variant 2: Bold Banner Header */
+.steps-highlight-box.design-bold_banner {
+  background: var(--white);
+  border: 2px solid var(--step-accent);
+  padding: 0;
+  overflow: hidden;
+}
+.steps-highlight-box.design-bold_banner .steps-highlight-header {
+  background: var(--step-accent);
+  padding: 2.2mm 4.5mm;
+  margin-bottom: 0;
+}
+.steps-highlight-box.design-bold_banner .steps-highlight-pill {
+  background: transparent;
+  padding: 0;
+  font-size: 9.2pt;
+  letter-spacing: 0.08em;
+}
+.steps-highlight-box.design-bold_banner .steps-list {
+  padding: 3.5mm 4.5mm;
+}
+
+/* Design Variant 3: Minimal Left Stripe */
+.steps-highlight-box.design-minimal_stripe {
+  background: var(--white);
+  border: none;
+  border-left: 5px solid var(--step-accent);
+  border-radius: 0;
+  padding: 1.5mm 0 1.5mm 4.5mm;
+}
+.steps-highlight-box.design-minimal_stripe .steps-list li {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  border-radius: 0;
+  padding: 1.8mm 0;
+}
+.steps-highlight-box.design-minimal_stripe .steps-list li:last-child {
+  border-bottom: none;
+}
+
+/* Design Variant 4: Dark Contrast Header */
+.steps-highlight-box.design-dark_contrast {
+  background: #f8fafc;
+  border: 1.5px solid #0c2d5c;
+  padding: 0;
+  overflow: hidden;
+}
+.steps-highlight-box.design-dark_contrast .steps-highlight-header {
+  background: #0c2d5c;
+  border-bottom: 3px solid var(--step-accent);
+  padding: 2.2mm 4.5mm;
+  margin-bottom: 0;
+}
+.steps-highlight-box.design-dark_contrast .steps-highlight-pill {
+  background: var(--step-accent);
+}
+.steps-highlight-box.design-dark_contrast .steps-list {
+  padding: 3.5mm 4.5mm;
+}
+
+.steps-highlight-header {
+  margin-bottom: 2.5mm;
+  break-after: avoid;
+}
+
+.steps-highlight-pill {
+  display: inline-block;
+  background: var(--step-accent);
+  color: var(--white);
+  font-size: 8.6pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 2.5mm;
+  padding: 2mm 2.5mm;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--step-border);
+  border-radius: 6px;
+  font-size: var(--step-font-size);
+  line-height: 1.52;
+  font-weight: 500;
+  break-inside: avoid;
+}
+
+.steps-list li:last-child {
+  margin-bottom: 0;
+}
+
+.step-badge {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--step-accent);
+  color: var(--white);
+  font-size: 10pt;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+}
+
+.step-text {
+  flex: 1 1 auto;
+  color: var(--ink);
+}
+
+.screen-description-box {
+  background: #f8fbff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--pad-navy);
+  border-radius: 8px;
+  padding: 3.5mm 4.5mm;
+  margin: 0 0 4mm 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.screen-description-label {
+  font-size: 8.5pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pad-navy);
+  margin-bottom: 1.8mm;
+}
+
+.screen-description-text {
+  margin: 0;
+  font-size: var(--step-font-size);
+  line-height: 1.56;
+  color: var(--ink);
+  text-align: justify;
+}
+
+.action-result {
+  background: var(--pad-green-bg);
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid var(--pad-green);
+  border-radius: 6px;
+  padding: 2.5mm 3.5mm;
+  font-size: 9.2pt;
+  color: #14532d;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.action-result-label {
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 8pt;
+  letter-spacing: 0.04em;
+  color: var(--pad-green);
+  margin-right: 6px;
+}
+
+/* ============================================================================
+   INTRODUCTION OBJECTIVES
+   ============================================================================ */
+
+.intro-list {
+  margin: 2mm 0 4mm 0;
+  padding-left: 5mm;
+}
+
+.intro-list li {
+  margin-bottom: 1.5mm;
+  font-size: 9.5pt;
+}
+
+/* ============================================================================
+   EXECUTIVE CLOSING PAGE ("BONNE COMPRÉHENSION & PRISE EN MAIN")
+   ============================================================================ */
+
+.closing-section {
+  min-height: 220mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 10mm 4mm;
+}
+
+.closing-card {
+  width: 100%;
+  background: linear-gradient(155deg, #f8fbff 0%, #ffffff 55%, #f1f5f9 100%);
+  border: 1.5px solid var(--border);
+  border-top: 6px solid var(--pad-navy);
+  border-bottom: 5px solid var(--pad-gold);
+  border-radius: 14px;
+  padding: 16mm 14mm;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(12, 45, 92, 0.08);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.closing-logo {
+  max-height: 20mm;
+  max-width: 70mm;
+  object-fit: contain;
+  margin: 0 auto 6mm auto;
+  display: block;
+}
+
+.closing-badge {
+  display: inline-block;
+  background: var(--step-bg);
+  color: var(--step-accent);
+  border: 1px solid var(--step-border);
+  font-size: 8.8pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 6mm;
+}
+
+.closing-title {
+  font-size: 22pt;
+  font-weight: 800;
+  color: var(--pad-navy);
+  line-height: 1.25;
+  margin: 0 0 5mm 0;
+}
+
+.closing-divider {
+  width: 38mm;
+  height: 3.5px;
+  background: linear-gradient(90deg, var(--pad-navy), var(--step-accent), var(--pad-gold));
+  border-radius: 999px;
+  margin: 0 auto 6mm auto;
+}
+
+.closing-message {
+  font-size: 11.8pt;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+  max-width: 138mm;
+  margin: 0 auto 8mm auto;
+  text-align: center;
+}
+
+.closing-support-box {
+  display: inline-block;
+  background: var(--white);
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--pad-blue);
+  border-radius: 8px;
+  padding: 4mm 7mm;
+  font-size: 10pt;
+  color: var(--pad-navy);
+  font-weight: 600;
+  margin-bottom: 6mm;
+}
+
+.closing-meta-strip {
+  margin-top: 4mm;
+  padding-top: 4mm;
+  border-top: 1px solid var(--border-light);
+  font-size: 9pt;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}

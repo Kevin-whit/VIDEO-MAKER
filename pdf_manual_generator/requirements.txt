@@ -1,0 +1,5 @@
+# Isolated dependencies for PDF Manual Generator (PAD User Manuals)
+Jinja2>=3.1.0
+pillow>=10.0.0
+pypdf>=5.0.0
+PyYAML>=6.0.0

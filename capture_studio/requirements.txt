@@ -1,0 +1,6 @@
+# Isolated requirements for Capture Studio (optional standalone install;
+# core features run directly with Pillow + imageio-ffmpeg + local Chrome/Edge CDP)
+pillow>=10.0.0
+imageio-ffmpeg>=0.5.1
+# Optional: Playwright backend (auto-detected if installed; local Chrome/Edge CDP is used otherwise)
+# playwright>=1.48.0

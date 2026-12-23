@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Studio — Presentation Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            studio: {
+              bg: '#080c14',
+              panel: '#0f172a',
+              card: '#131d33',
+              border: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #080c14;
+      color: #f1f5f9;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .toggle-checkbox:checked { right: 0; border-color: #3b82f6; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #2563eb; }
+    @keyframes pulseBar {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-bar { animation: pulseBar 1.8s ease-in-out infinite; }
+
+    /* ---- Live Motion & Transition Preview Keyframes ---- */
+    .stage-bg {
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 22%, rgba(37, 99, 235, 0.22), transparent 72%),
+        linear-gradient(145deg, #0a101f 0%, #12203a 55%, #0d1629 100%);
+    }
+    .stage-card-shadow {
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+
+    @keyframes motionKenBurnsIn {
+      from { transform: scale(1.0); }
+      to   { transform: scale(1.06); }
+    }
+    @keyframes motionKenBurnsOut {
+      from { transform: scale(1.065); }
+      to   { transform: scale(1.0); }
+    }
+    @keyframes motionPanRight {
+      from { transform: scale(1.08) translateX(2.6%); }
+      to   { transform: scale(1.08) translateX(-2.6%); }
+    }
+    @keyframes motionFloatPulse {
+      0%   { transform: scale(1.02) translateY(0px); }
+      50%  { transform: scale(1.045) translateY(-4px); }
+      100% { transform: scale(1.02) translateY(0px); }
+    }
+    @keyframes overlayEnter {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .motion-ken_burns_in  { animation: motionKenBurnsIn 3.4s ease-in-out forwards; }
+    .motion-ken_burns_out { animation: motionKenBurnsOut 3.4s ease-in-out forwards; }
+    .motion-pan_right     { animation: motionPanRight 3.4s ease-in-out forwards; }
+    .motion-float_pulse   { animation: motionFloatPulse 3.4s ease-in-out infinite; }
+    .motion-none          { animation: none; transform: none; }
+    .overlay-anim         { animation: overlayEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Transitions */
+    @keyframes trFadeOut      { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes trFadeIn       { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes trSlideLeftOut { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+    @keyframes trSlideLeftIn  { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes trSlideRightOut{ from { transform: translateX(0); } to { transform: translateX(100%); } }
+    @keyframes trSlideRightIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+    @keyframes trSlideUpOut   { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+    @keyframes trSlideUpIn    { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes trZoomOut      { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+    @keyframes trZoomIn       { from { opacity: 0; transform: scale(0.90); } to { opacity: 1; transform: scale(1); } }
+
+    .tr-out-crossfade  { animation: trFadeOut var(--tr-dur, 0.4s) ease-in-out forwards; }
+    .tr-in-crossfade   { animation: trFadeIn var(--tr-dur, 0.4s) ease-in-out forwards; }
+    .tr-out-slide_left { animation: trSlideLeftOut var(--tr-dur, 0.4s) cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+    .tr-in-slide_left  { animation: trSlideLeftIn var(--tr-dur, 0.4s) cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+    .tr-out-slide_right{ animation: trSlideRightOut var(--tr-dur, 0.4s) cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+    .tr-in-slide_right { animation: trSlideRightIn var(--tr-dur, 0.4s) cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+    .tr-out-slide_up   { animation: trSlideUpOut var(--tr-dur, 0.4s) cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+    .tr-in-slide_up    { animation: trSlideUpIn var(--tr-dur, 0.4s) cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+    .tr-out-zoom_fade  { animation: trZoomOut var(--tr-dur, 0.4s) ease-in-out forwards; }
+    .tr-in-zoom_fade   { animation: trZoomIn var(--tr-dur, 0.4s) ease-in-out forwards; }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- Hidden global audio player for previews -->
+  <audio id="globalAudio" class="hidden"></audio>
+  <input id="slideMediaFileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.mkv" class="hidden" />
+  <input id="musicFileInput" type="file" accept=".mp3,.wav,.ogg,.m4a" class="hidden" />
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="h-16 shrink-0 bg-slate-950/95 border-b border-slate-800/90 px-4 lg:px-6 flex items-center justify-between gap-4 z-30">
+    <!-- Brand & Project Switcher -->
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="/"
+        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition shrink-0" title="Return to Module Selector Home">
+        ← Home
+      </a>
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-600/20 shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <div class="hidden sm:block leading-tight">
+        <div class="font-bold text-sm tracking-tight text-white">Video Studio</div>
+        <div class="text-[11px] text-slate-400">Multi-Project Presentation Engine</div>
+      </div>
+
+      <div class="h-6 w-px bg-slate-800 mx-1 hidden sm:block"></div>
+
+      <!-- Project Switcher -->
+      <div class="flex items-center gap-1.5 min-w-0">
+        <select id="projectSelect"
+          class="bg-slate-900 border border-slate-700/80 text-slate-100 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/60 max-w-[180px] truncate cursor-pointer">
+        </select>
+        <button id="btnRenameProject" title="Rename current project"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        </button>
+        <button id="btnDeleteProject" title="Delete current project"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-rose-900/70 border border-slate-700 hover:border-rose-600/60 text-slate-300 hover:text-rose-200 transition shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+        <button id="btnCleanupVideoAssets" title="Cleanup Unused Assets &amp; Build Cache"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-amber-900/50 border border-slate-700 hover:border-amber-500/50 text-xs text-slate-300 hover:text-amber-200 transition shrink-0">
+          🧹
+        </button>
+        <button id="btnNewProject"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 transition whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          New Presentation
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <span id="unsavedBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        Unsaved
+      </span>
+
+      <button id="btnSave"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition">
+        <svg class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+        </svg>
+        Save Project
+      </button>
+
+      <button id="btnWatch" disabled
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        Watch Video
+      </button>
+
+      <button id="btnDownloadPptx"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-semibold text-amber-300 transition" title="Export & Download 16:9 PowerPoint deck with speaker notes and embedded audio">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        Download PPTX
+      </button>
+
+      <button id="btnCreatePdfManual"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-xs font-semibold text-orange-300 transition" title="Convert this video project into an editable PAD PDF User Manual draft">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Create PDF Manual from Video
+      </button>
+
+      <button id="btnExportEmail" disabled
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-xs font-semibold text-violet-300 disabled:opacity-40 disabled:cursor-not-allowed transition" title="Compress MP4 under 10/15/25 MB and package with PPTX into a ZIP for email">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        Export for Email
+      </button>
+
+      <button id="btnRender"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-xs font-semibold text-white shadow-lg shadow-blue-600/25 disabled:opacity-50 transition">
+        <svg id="renderBtnIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="renderBtnLabel">Generate Video</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= LIVE RENDER PROGRESS BAR ================= -->
+  <div id="renderBanner" class="hidden shrink-0 bg-slate-900/95 border-b border-blue-500/30 px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div id="renderStatusDot" class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-ping shrink-0"></div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span id="renderStatusMsg" class="font-medium text-slate-200 truncate">Rendering...</span>
+            <span id="renderStatusPct" class="font-mono text-blue-300 ml-3 shrink-0">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="renderProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-400 rounded-full transition-all duration-300 animate-pulse-bar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <button id="btnBannerWatch" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shrink-0">
+        Watch Video
+      </button>
+      <button id="btnDismissBanner" class="hidden text-slate-400 hover:text-slate-200 p-1" title="Dismiss">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN STUDIO WORKSPACE ================= -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- ================= LEFT SIDEBAR ================= -->
+    <aside class="w-[380px] xl:w-[410px] shrink-0 bg-slate-950/70 border-r border-slate-800/90 overflow-y-auto p-4 space-y-5 select-text">
+
+      <!-- SECTION 1: VOICE LIBRARY & ENGINE -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            </span>
+            <h2 class="text-sm font-semibold text-white">Voice Library &amp; Engine</h2>
+          </div>
+          <span id="activeVoicePill" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/25 truncate max-w-[165px]">
+            fr-FR-HenriNeural
+          </span>
+        </div>
+
+        <!-- Provider Tabs -->
+        <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button data-provider-tab="edge" class="provider-tab px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+            Edge-TTS
+          </button>
+          <button data-provider-tab="elevenlabs" class="provider-tab px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+            ElevenLabs
+          </button>
+          <button data-provider-tab="opensource" class="provider-tab px-2 py-1.5 rounded-lg text-xs font-semibold transition">
+            Open-Source
+          </button>
+        </div>
+
+        <!-- ElevenLabs Key Panel (only on ElevenLabs tab) -->
+        <div id="elevenLabsPanel" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-300">ElevenLabs API Key</span>
+            <span id="elStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Not connected</span>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="elApiKeyInput" type="password" placeholder="sk_..."
+              class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            <button id="btnSaveElKey"
+              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition shrink-0">
+              Connect
+            </button>
+          </div>
+          <p id="elErrorText" class="hidden text-[11px] text-rose-400"></p>
+        </div>
+
+        <!-- Search & Accent Filter -->
+        <div class="space-y-2">
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="voiceSearchInput" type="text" placeholder="Search voice, language, accent..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-accent-filter="all" class="accent-chip px-2.5 py-1 rounded-full text-[11px] font-medium transition">All</button>
+            <button data-accent-filter="french" class="accent-chip px-2.5 py-1 rounded-full text-[11px] font-medium transition">French</button>
+            <button data-accent-filter="african" class="accent-chip px-2.5 py-1 rounded-full text-[11px] font-medium transition">African</button>
+            <button data-accent-filter="english" class="accent-chip px-2.5 py-1 rounded-full text-[11px] font-medium transition">English</button>
+          </div>
+        </div>
+
+        <!-- Voice Cards List -->
+        <div id="voiceList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
+
+        <!-- Apply Voice to All Slides -->
+        <button id="btnApplyVoiceAll"
+          class="w-full py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/35 text-xs font-semibold text-blue-300 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Apply Voice to All Slides
+        </button>
+
+        <!-- Automatic Offline Piper Fallback -->
+        <label class="flex items-center justify-between gap-2 bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer"
+          title="If Edge-TTS fails (offline or corporate firewall), automatically fall back to local Piper voice models in assets/models/piper/">
+          <span class="text-[11px] font-medium text-slate-300">Auto Offline Piper Fallback</span>
+          <input id="toggleOfflinePiperFallback" type="checkbox" checked class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+        </label>
+      </section>
+
+      <!-- SECTION 2: OPEN-SOURCE TECH MUSIC LIBRARY -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Tech Music Library</h2>
+              <p class="text-[11px] text-slate-400">Seamless looping CC0 beds</p>
+            </div>
+          </div>
+          <button id="btnUploadMusic"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition">
+            + Upload Track
+          </button>
+        </div>
+
+        <!-- Volume Slider -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300 font-medium">Background Music Volume</span>
+            <span id="musicVolumeLabel" class="font-mono text-indigo-300 font-semibold">8%</span>
+          </div>
+          <input id="musicVolumeSlider" type="range" min="0" max="30" step="1" value="8"
+            class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>0% (Muted)</span>
+            <span>8% (Recommended)</span>
+            <span>30%</span>
+          </div>
+        </div>
+
+        <!-- Music Tracks List -->
+        <div id="musicList" class="space-y-2 max-h-[250px] overflow-y-auto pr-1"></div>
+      </section>
+
+      <!-- SECTION 3: ANIMATION & TRANSITION STUDIO -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Animation &amp; Transition Studio</h2>
+              <p class="text-[11px] text-slate-400">Applies to the entire presentation</p>
+            </div>
+          </div>
+          <button type="button" id="btnExpandSidebarPreview"
+            class="px-2 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-[10px] font-semibold text-blue-300 transition shrink-0" title="Open full 16:9 combined preview">
+            ⛶ Full Preview
+          </button>
+        </div>
+
+        <!-- Slide Motion Block + Its Own Live Animation Preview -->
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-100">Enable Slide Motion</div>
+              <div class="text-[11px] text-slate-400">Camera movement &amp; banner entrance</div>
+            </div>
+            <input id="toggleEnableAnimations" type="checkbox" class="w-4 h-4 accent-blue-500 rounded cursor-pointer" />
+          </label>
+
+          <div id="animationControlsWrap" class="space-y-2 pt-1.5 border-t border-slate-800/80">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-slate-300">Slide Motion</span>
+              <select id="defaultMotionSelect"
+                class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <option value="none">None (Static)</option>
+                <option value="ken_burns_in">Ken Burns Zoom-In</option>
+                <option value="ken_burns_out">Zoom-Out Reveal</option>
+                <option value="pan_right">Pan Right</option>
+                <option value="float_pulse">Gentle Float</option>
+              </select>
+            </div>
+            <label class="flex items-center justify-between gap-2 cursor-pointer pt-0.5">
+              <span class="text-[11px] text-slate-300">Animate Title &amp; Link Banners</span>
+              <input id="toggleAnimateOverlays" type="checkbox" class="w-3.5 h-3.5 accent-blue-500 rounded cursor-pointer" />
+            </label>
+          </div>
+
+          <!-- Dedicated Motion Live Preview -->
+          <div class="pt-1.5 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-blue-300 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                Motion Preview
+              </span>
+              <button type="button" id="btnReplayMotionPreview"
+                class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-200 transition">
+                ↻ Replay
+              </button>
+            </div>
+            <div id="motionPreviewStage" class="relative aspect-video rounded-lg overflow-hidden border border-slate-800 stage-bg"></div>
+            <div id="motionPreviewCaption" class="text-[10px] text-slate-400 text-center font-mono truncate">Ken Burns Zoom-In</div>
+          </div>
+        </div>
+
+        <!-- Slide Transitions Block + Its Own Live Transition Preview -->
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-100">Enable Slide Transitions</div>
+              <div class="text-[11px] text-slate-400">Smooth cut or motion between slides</div>
+            </div>
+            <input id="toggleEnableTransitions" type="checkbox" class="w-4 h-4 accent-blue-500 rounded cursor-pointer" />
+          </label>
+
+          <div id="transitionControlsWrap" class="space-y-2 pt-1.5 border-t border-slate-800/80">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-slate-300">Slide Transition</span>
+              <select id="defaultTransitionSelect"
+                class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <option value="none">None (Hard Cut)</option>
+                <option value="crossfade">Crossfade</option>
+                <option value="slide_left">Slide Left</option>
+                <option value="slide_right">Slide Right</option>
+                <option value="slide_up">Slide Up</option>
+                <option value="zoom_fade">Zoom Fade</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-slate-300">Transition Duration</span>
+              <select id="transitionDurationSelect"
+                class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <option value="0.3">0.3s (Snappy)</option>
+                <option value="0.4">0.4s (Default)</option>
+                <option value="0.5">0.5s (Smooth)</option>
+                <option value="0.8">0.8s (Cinematic)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dedicated Transition Live Preview -->
+          <div class="pt-1.5 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-emerald-300 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Transition Preview (Slide 1 → Slide 2)
+              </span>
+              <button type="button" id="btnReplayTransitionPreview"
+                class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-200 transition">
+                ↻ Replay
+              </button>
+            </div>
+            <div id="transitionPreviewStage" class="relative aspect-video rounded-lg overflow-hidden border border-slate-800 stage-bg"></div>
+            <div id="transitionPreviewCaption" class="text-[10px] text-slate-400 text-center font-mono truncate">Slide Left (0.4s)</div>
+          </div>
+        </div>
+
+        <!-- Video Transcription / Subtitles Toggle -->
+        <label class="flex items-center justify-between gap-3 bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-slate-100">Video Transcription (Subtitles)</div>
+            <div class="text-[11px] text-slate-400">Burn synced captions + export .srt file</div>
+          </div>
+          <input id="toggleEnableSubtitles" type="checkbox" class="w-4 h-4 accent-blue-500 rounded cursor-pointer" />
+        </label>
+
+        <div class="flex items-center justify-between gap-3 bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="text-xs font-semibold text-slate-200">Narration Speed</div>
+          <select id="rateSelect"
+            class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <option value="-10%">-10% (Slower)</option>
+            <option value="-5%">-5%</option>
+            <option value="+0%">Normal (+0%)</option>
+            <option value="+5%">+5%</option>
+            <option value="+10%">+10% (Faster)</option>
+          </select>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ================= CENTER STORYBOARD ================= -->
+    <main class="flex-1 overflow-y-auto p-5 lg:p-7 select-text">
+      <div class="max-w-5xl mx-auto space-y-5">
+        <!-- Storyboard Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 id="storyboardTitle" class="text-xl font-bold text-white tracking-tight">Loading project...</h1>
+              <span id="slideCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300">0 slides</span>
+              <span id="estDurationBadge" class="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-300">~0:00</span>
+            </div>
+            <p id="projectPathHint" class="text-xs text-slate-400 mt-1 font-mono"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnOpenCaptureImportVideo"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">
+              📷 Import from Capture Studio
+            </button>
+            <button id="btnAddSlideTop"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Add New Slide
+            </button>
+          </div>
+        </div>
+
+        <!-- Slide Cards Container -->
+        <div id="slidesContainer" class="space-y-4"></div>
+
+        <!-- Bottom Add Slide CTA -->
+        <button id="btnAddSlideBottom"
+          class="w-full py-5 rounded-2xl border-2 border-dashed border-slate-800 hover:border-blue-500/60 hover:bg-blue-500/5 text-slate-400 hover:text-blue-300 text-sm font-semibold transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Add New Slide to Storyboard
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL: NEW PRESENTATION ================= -->
+  <div id="modalNewProject" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Create New Presentation</h3>
+        <button data-close-modal="modalNewProject" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs font-medium text-slate-300">Presentation Name</label>
+        <input id="newProjectNameInput" type="text" placeholder="e.g. pad_store_demo"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="text-[11px] text-slate-400 font-mono bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
+          Folder: <span id="newProjectSlugPreview" class="text-blue-400">projects/my_presentation/</span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button data-close-modal="modalNewProject" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Cancel</button>
+        <button id="btnConfirmNewProject" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">Create Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: IMPORT FROM CAPTURE STUDIO ================= -->
+  <div id="modalCaptureImportVideo" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Import from Capture Studio</h3>
+          <p class="text-xs text-slate-400">Select recorded video clips and annotated screenshots to append as slides in this project.</p>
+        </div>
+        <button data-close-modal="modalCaptureImportVideo" class="text-slate-400 hover:text-white p-1.5">✕</button>
+      </div>
+      <div class="px-5 py-3 border-b border-slate-800 bg-slate-950/60 flex flex-wrap items-center gap-3">
+        <select id="videoCaptureSessionSelect"
+          class="flex-1 min-w-[220px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+        <button id="btnRefreshVideoCapture" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Refresh</button>
+      </div>
+      <div id="videoCaptureItemsGrid" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+      <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
+        <span id="videoCaptureSelectedCount" class="text-xs text-slate-400">0 items selected</span>
+        <div class="flex items-center gap-2">
+          <button data-close-modal="modalCaptureImportVideo" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Cancel</button>
+          <button id="btnConfirmCaptureImportVideo" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Add Selected to Storyboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MEDIA PICKER ================= -->
+  <div id="modalMediaPicker" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Project Media Library</h3>
+          <p id="mediaPickerSubtitle" class="text-xs text-slate-400 font-mono"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnPickerUpload" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">
+            + Upload Media
+          </button>
+          <button id="btnPickerClear" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">
+            No Media (Title Card)
+          </button>
+          <button data-close-modal="modalMediaPicker" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        </div>
+      </div>
+      <div id="mediaPickerGrid" class="p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: WATCH VIDEO ================= -->
+  <div id="modalWatchVideo" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="videoModalTitle" class="text-sm font-bold text-white">Presentation Preview</h3>
+          <p id="videoModalMeta" class="text-[11px] text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="btnDownloadVideo" href="#" download
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download MP4
+          </a>
+          <button data-close-modal="modalWatchVideo" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        </div>
+      </div>
+      <div class="bg-black aspect-video flex items-center justify-center">
+        <video id="videoPlayer" controls class="w-full h-full"></video>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: EXPORT FOR EMAIL ================= -->
+  <div id="modalExportEmail" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Export for Email (Compress &amp; ZIP)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Compress MP4 strictly under your email attachment limit and bundle with PowerPoint.</p>
+        </div>
+        <button data-close-modal="modalExportEmail" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-2">Target Maximum Video Size</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-email-mb="10" class="email-mb-btn py-2 px-3 rounded-xl border text-xs font-semibold transition">10 MB (Strict)</button>
+            <button type="button" data-email-mb="15" class="email-mb-btn py-2 px-3 rounded-xl border text-xs font-semibold transition">15 MB (Balanced)</button>
+            <button type="button" data-email-mb="25" class="email-mb-btn py-2 px-3 rounded-xl border text-xs font-semibold transition">25 MB (Gmail/Outlook)</button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 bg-slate-950/75 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Include PowerPoint (.pptx) in ZIP pack</div>
+            <div class="text-[11px] text-slate-400">Bundles slide deck with speaker notes &amp; embedded narration</div>
+          </div>
+          <input id="emailIncludePptx" type="checkbox" checked class="w-4 h-4 accent-violet-500 rounded cursor-pointer" />
+        </label>
+
+        <button id="btnRunEmailExport"
+          class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-semibold text-white shadow-lg shadow-violet-600/20 disabled:opacity-50 transition">
+          Compress Video &amp; Build Email Pack
+        </button>
+
+        <!-- Result Box -->
+        <div id="emailExportResult" class="hidden bg-slate-950/90 border border-emerald-500/35 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-emerald-300">✓ Email pack ready!</span>
+            <span id="emailSizeSummary" class="font-mono text-slate-300 text-[11px]"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <a id="linkDownloadEmailZip" href="#" download
+              class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+              ↓ Download ZIP Pack
+            </a>
+            <a id="linkDownloadEmailMp4" href="#" download
+              class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition">
+              ↓ Download Email MP4
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LIVE MOTION & TRANSITION PREVIEW ================= -->
+  <div id="modalMotionPreview" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="motionModalTitle" class="text-sm font-bold text-white">Live Motion &amp; Transition Preview</h3>
+          <p id="motionModalSubtitle" class="text-[11px] text-slate-400 font-mono mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnMotionPrevSlide" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">← Prev</button>
+          <button type="button" id="btnMotionReplay" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">↻ Replay</button>
+          <button type="button" id="btnMotionPlayAudio" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/35 text-xs font-semibold text-emerald-300 transition">▶ With Voice</button>
+          <button type="button" id="btnMotionNextSlide" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Next →</button>
+          <button data-close-modal="modalMotionPreview" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-950">
+        <div id="modalPreviewStage" class="relative aspect-video w-full rounded-xl overflow-hidden border border-slate-800 stage-bg"></div>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span id="motionModalPhase">Ready</span>
+        <span>Instant CSS simulation matching build_video.py framing, motion &amp; FFmpeg transitions</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    const state = {
+      projects: [],
+      currentProjectName: null,
+      projectConfig: null,
+      projectMeta: {},
+      projectMedia: [],
+      musicTracks: [],
+      voices: { edge: [], elevenlabs: [], opensource: [], elevenlabs_configured: false, elevenlabs_connected: false, elevenlabs_error: null },
+      activeVoiceTab: 'edge',
+      accentFilter: 'all',
+      voiceSearch: '',
+      selectedVoice: { provider: 'edge', voice_id: 'fr-FR-HenriNeural', name: 'Henri (FR)' },
+      playingKey: null,
+      pickerSlideIndex: null,
+      uploadSlideIndex: null,
+      dirty: false,
+      renderPollTimer: null,
+    };
+
+    const audioEl = document.getElementById('globalAudio');
+
+    // ---------------- Utilities ----------------
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toast(msg, type = 'info') {
+      const colors = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      const duration = type === 'error' ? 7500 : 3400;
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, duration);
+    }
+
+    function markDirty(flag = true) {
+      state.dirty = flag;
+      const badge = document.getElementById('unsavedBadge');
+      badge.classList.toggle('hidden', !flag);
+      badge.classList.toggle('inline-flex', flag);
+    }
+
+    function stopAudioPreview() {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      state.playingKey = null;
+      renderVoiceList();
+      renderMusicList();
+      updateSlideAudioButtons();
+    }
+
+    audioEl.addEventListener('ended', () => {
+      state.playingKey = null;
+      renderVoiceList();
+      renderMusicList();
+      updateSlideAudioButtons();
+    });
+
+    async function api(url, opts = {}) {
+      let lastErr = null;
+      const isGet = !opts.method || opts.method.toUpperCase() === 'GET';
+      const maxAttempts = isGet ? 3 : 1;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const res = await fetch(url, opts);
+          if (!res.ok) {
+            let detail = `HTTP ${res.status}`;
+            try {
+              const data = await res.json();
+              if (data.detail) detail = data.detail;
+            } catch (_) {}
+            throw new Error(detail);
+          }
+          return res;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < maxAttempts && (err instanceof TypeError || /fetch/i.test(err.message))) {
+            await new Promise(r => setTimeout(r, 900));
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastErr;
+    }
+
+    // ---------------- Data Loading ----------------
+    async function loadProjects(selectName = null) {
+      const res = await api('/api/projects');
+      const data = await res.json();
+      state.projects = data.projects || [];
+
+      const sel = document.getElementById('projectSelect');
+      sel.innerHTML = state.projects.map(p =>
+        `<option value="${esc(p.name)}">${esc(p.name)} (${p.slide_count} slides)</option>`
+      ).join('');
+
+      if (state.projects.length === 0) return;
+
+      const target = selectName && state.projects.some(p => p.name === selectName)
+        ? selectName
+        : (state.projects.some(p => p.name === 'gescie_v2') ? 'gescie_v2' : state.projects[0].name);
+      sel.value = target;
+      await openProject(target);
+    }
+
+    async function openProject(name) {
+      stopAudioPreview();
+      const [projRes, mediaRes] = await Promise.all([
+        api(`/api/projects/${encodeURIComponent(name)}`),
+        api(`/api/projects/${encodeURIComponent(name)}/media`),
+      ]);
+      const projData = await projRes.json();
+      const mediaData = await mediaRes.json();
+
+      state.currentProjectName = name;
+      state.projectConfig = projData.config;
+      state.projectMeta = projData;
+      state.projectMedia = mediaData.media || [];
+
+      const prov = state.projectConfig.tts_provider || 'edge';
+      const vid = state.projectConfig.voice || 'fr-FR-HenriNeural';
+      state.selectedVoice = { provider: prov, voice_id: vid, name: findVoiceName(prov, vid) };
+      state.activeVoiceTab = prov === 'kokoro' || prov === 'piper' ? 'opensource' : prov;
+
+      markDirty(false);
+      syncSidebarControls();
+      renderVoiceTabs();
+      renderVoiceList();
+      renderMusicList();
+      renderStoryboard();
+      updateWatchButton();
+      playSidebarPreview();
+    }
+
+    async function loadVoices(refresh = false, cacheOnly = false) {
+      const qs = new URLSearchParams();
+      if (refresh) qs.set('refresh', 'true');
+      if (cacheOnly) qs.set('cache_only', 'true');
+      const query = qs.toString() ? `?${qs.toString()}` : '';
+      const res = await api(`/api/voices${query}`);
+      state.voices = await res.json();
+      updateElevenLabsStatusUI();
+      renderVoiceTabs();
+      renderVoiceList();
+      // Update voice dropdowns in-place without resetting active inputs
+      if (state.projectConfig) {
+        const prov = state.projectConfig.tts_provider || 'edge';
+        const vid = state.projectConfig.voice || 'fr-FR-HenriNeural';
+        state.selectedVoice = { provider: prov, voice_id: vid, name: findVoiceName(prov, vid) };
+        document.getElementById('activeVoicePill').textContent = state.selectedVoice.name || vid;
+        document.querySelectorAll('.slide-voice-select').forEach(sel => {
+          const idx = Number(sel.dataset.idx);
+          const slide = state.projectConfig.slides[idx];
+          if (slide) sel.innerHTML = buildSlideVoiceOptions(slide.tts_provider, slide.voice);
+        });
+      }
+    }
+
+    async function loadMusic() {
+      const res = await api('/api/music');
+      const data = await res.json();
+      state.musicTracks = data.tracks || [];
+      renderMusicList();
+    }
+
+    function findVoiceName(provider, voiceId) {
+      const all = [...state.voices.edge, ...state.voices.elevenlabs, ...state.voices.opensource];
+      const match = all.find(v => v.voice_id === voiceId && (!provider || v.provider === provider));
+      return match ? match.name : voiceId;
+    }
+
+    // ---------------- Sidebar Rendering ----------------
+    function syncSidebarControls() {
+      const cfg = state.projectConfig;
+      if (!cfg) return;
+      document.getElementById('activeVoicePill').textContent = state.selectedVoice.name || cfg.voice;
+
+      const animOn = cfg.enable_animations !== false;
+      const transOn = cfg.enable_transitions !== false;
+      document.getElementById('toggleEnableAnimations').checked = animOn;
+      document.getElementById('defaultMotionSelect').value = cfg.default_motion || 'ken_burns_in';
+      document.getElementById('toggleAnimateOverlays').checked = cfg.animate_overlays !== false;
+
+      document.getElementById('toggleEnableTransitions').checked = transOn;
+      document.getElementById('defaultTransitionSelect').value = cfg.default_transition || 'slide_left';
+      const durVal = String(cfg.transition_duration ?? 0.4);
+      const durSel = document.getElementById('transitionDurationSelect');
+      durSel.value = [...durSel.options].some(o => o.value === durVal) ? durVal : '0.4';
+
+      document.getElementById('animationControlsWrap').classList.toggle('opacity-50', !animOn);
+      document.getElementById('transitionControlsWrap').classList.toggle('opacity-50', !transOn);
+      document.getElementById('toggleEnableSubtitles').checked = Boolean(cfg.enable_subtitles);
+      const piperToggle = document.getElementById('toggleOfflinePiperFallback');
+      if (piperToggle) piperToggle.checked = cfg.offline_tts_fallback !== false;
+
+      document.getElementById('rateSelect').value = cfg.rate || '+0%';
+
+      const volPct = Math.round((cfg.bg_music_volume ?? 0.08) * 100);
+      document.getElementById('musicVolumeSlider').value = Math.min(30, Math.max(0, volPct));
+      document.getElementById('musicVolumeLabel').textContent = `${volPct}%`;
+    }
+
+    function updateElevenLabsStatusUI() {
+      const badge = document.getElementById('elStatusBadge');
+      const errEl = document.getElementById('elErrorText');
+      if (state.voices.elevenlabs_loading) {
+        badge.textContent = 'Syncing voices...';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30';
+        errEl.classList.add('hidden');
+      } else if (state.voices.elevenlabs_connected) {
+        badge.textContent = `Connected (${state.voices.elevenlabs.length})`;
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        errEl.classList.add('hidden');
+      } else if (state.voices.elevenlabs_error) {
+        badge.textContent = 'Auth Error';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        errEl.textContent = state.voices.elevenlabs_error;
+        errEl.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Not connected';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function renderVoiceTabs() {
+      document.querySelectorAll('.provider-tab').forEach(btn => {
+        const active = btn.dataset.providerTab === state.activeVoiceTab;
+        btn.className = active
+          ? 'provider-tab px-2 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow transition'
+          : 'provider-tab px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+      });
+      document.getElementById('elevenLabsPanel').classList.toggle('hidden', state.activeVoiceTab !== 'elevenlabs');
+
+      document.querySelectorAll('.accent-chip').forEach(btn => {
+        const active = btn.dataset.accentFilter === state.accentFilter;
+        btn.className = active
+          ? 'accent-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/40 transition'
+          : 'accent-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200 transition';
+      });
+    }
+
+    function getFilteredVoices() {
+      const list = state.voices[state.activeVoiceTab] || [];
+      const q = state.voiceSearch.trim().toLowerCase();
+      const af = state.accentFilter;
+
+      return list.filter(v => {
+        const hay = `${v.name} ${v.voice_id} ${v.language || ''} ${v.accent || ''} ${v.description || ''} ${v.gender || ''}`.toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        if (af !== 'all' && !hay.includes(af)) return false;
+        return true;
+      });
+    }
+
+    function renderVoiceList() {
+      const container = document.getElementById('voiceList');
+      if (state.activeVoiceTab === 'elevenlabs' && !state.voices.elevenlabs_configured) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-slate-950/60 rounded-xl border border-slate-800/80 px-3">
+          Enter your ElevenLabs API key above to browse your voices &amp; shared French/African voices.
+        </div>`;
+        return;
+      }
+
+      const voices = getFilteredVoices();
+      if (voices.length === 0) {
+        container.innerHTML = `<div class="text-center py-5 text-xs text-slate-500">No voices match your filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = voices.map(v => {
+        const isSelected = state.selectedVoice.voice_id === v.voice_id && state.selectedVoice.provider === v.provider;
+        const playKey = `voice:${v.provider}:${v.voice_id}`;
+        const isPlaying = state.playingKey === playKey;
+        let statusBadge = '';
+        if (v.installed === false) {
+          statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30" title="${esc(v.setup_hint || '')}">Setup Needed</span>`;
+        } else if (v.installed === true) {
+          statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Ready</span>`;
+        } else if (v.provider === 'elevenlabs' && v.requires_paid_plan === false) {
+          statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" title="Works on ElevenLabs Free API in French & English (multilingual v2)">Free API · FR/EN</span>`;
+        } else if (v.provider === 'elevenlabs' && v.requires_paid_plan === true) {
+          statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30" title="ElevenLabs Shared Library voices require a Starter+ paid plan for API generation">Paid Plan</span>`;
+        }
+
+        return `
+          <div data-select-voice="${esc(v.voice_id)}" data-select-provider="${esc(v.provider)}"
+            class="voice-card p-2.5 rounded-xl border cursor-pointer transition flex items-start justify-between gap-2 ${
+              isSelected
+                ? 'bg-blue-600/15 border-blue-500/60 shadow-sm'
+                : 'bg-slate-950/60 border-slate-800/90 hover:border-slate-700'
+            }">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-semibold text-slate-100 truncate">${esc(v.name)}</span>
+                ${statusBadge}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${esc(v.accent || v.language || '')}${v.gender ? ' · ' + esc(v.gender) : ''}</div>
+              ${v.description ? `<div class="text-[10px] text-slate-500 mt-0.5 truncate">${esc(v.description)}</div>` : ''}
+            </div>
+            <button type="button" data-play-voice="${esc(v.voice_id)}" data-play-provider="${esc(v.provider)}" data-preview-url="${esc(v.preview_url || '')}"
+              class="btn-play-voice shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center gap-1 ${
+                isPlaying
+                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+              }">
+              ${isPlaying ? '■ Stop' : '▶ Sample'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMusicList() {
+      const container = document.getElementById('musicList');
+      const activePath = state.projectConfig?.bg_music || '';
+
+      const noneCard = `
+        <div data-select-music=""
+          class="music-card p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${
+            !activePath
+              ? 'bg-indigo-600/15 border-indigo-500/60'
+              : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+          }">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">No Background Music</div>
+            <div class="text-[11px] text-slate-500">Voiceover only</div>
+          </div>
+          ${!activePath ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">Active</span>' : ''}
+        </div>
+      `;
+
+      const trackCards = state.musicTracks.map(tr => {
+        const isSelected = activePath === tr.path;
+        const playKey = `music:${tr.path}`;
+        const isPlaying = state.playingKey === playKey;
+        return `
+          <div data-select-music="${esc(tr.path)}"
+            class="music-card p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2 ${
+              isSelected
+                ? 'bg-indigo-600/15 border-indigo-500/60'
+                : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+            }">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold text-slate-100 truncate">${esc(tr.title)}</span>
+                ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"></span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-400 truncate">${esc(tr.mood)}</div>
+            </div>
+            <button type="button" data-play-music="${esc(tr.path)}" data-music-url="${esc(tr.url)}"
+              class="btn-play-music shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition ${
+                isPlaying
+                  ? 'bg-indigo-500 text-white shadow'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+              }" title="${isPlaying ? 'Pause' : 'Preview Track'}">
+              ${isPlaying ? '❚❚' : '▶'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = noneCard + trackCards;
+    }
+
+    // ---------------- Storyboard Rendering ----------------
+    function buildSlideVoiceOptions(selectedProvider, selectedVoice) {
+      const defProv = state.projectConfig.tts_provider || 'edge';
+      const defVoice = state.projectConfig.voice || 'fr-FR-HenriNeural';
+      const defName = findVoiceName(defProv, defVoice);
+      const currentVal = selectedVoice ? `${selectedProvider || defProv}|${selectedVoice}` : '';
+
+      const makeGroup = (label, list) => {
+        if (!list || list.length === 0) return '';
+        const opts = list.map(v => {
+          const val = `${v.provider}|${v.voice_id}`;
+          return `<option value="${esc(val)}" ${val === currentVal ? 'selected' : ''}>${esc(v.name)} (${esc(v.accent || v.language || v.provider)})</option>`;
+        }).join('');
+        return `<optgroup label="${esc(label)}">${opts}</optgroup>`;
+      };
+
+      const elFree = (state.voices.elevenlabs || []).filter(v => !v.requires_paid_plan);
+      const elPaid = (state.voices.elevenlabs || []).filter(v => v.requires_paid_plan);
+
+      return `
+        <option value="" ${!currentVal ? 'selected' : ''}>Use Project Default (${esc(defName)})</option>
+        ${makeGroup('Edge-TTS (Free Neural)', state.voices.edge)}
+        ${makeGroup('ElevenLabs — My Voices (Free API · Multilingual FR/EN)', elFree)}
+        ${makeGroup('ElevenLabs — Shared Library (Paid Plan API)', elPaid)}
+        ${makeGroup('Open-Source (Kokoro / Piper)', state.voices.opensource)}
+      `;
+    }
+
+    function updateStoryboardMeta() {
+      const slides = state.projectConfig?.slides || [];
+      document.getElementById('storyboardTitle').textContent = state.currentProjectName || 'No Project';
+      document.getElementById('slideCountBadge').textContent = `${slides.length} slide${slides.length === 1 ? '' : 's'}`;
+      document.getElementById('projectPathHint').textContent = state.currentProjectName
+        ? `projects/${state.currentProjectName}/${state.currentProjectName}.json  →  ${state.projectConfig.output_file || ''}`
+        : '';
+
+      const totalChars = slides.reduce((acc, s) => acc + (s.script || '').length, 0);
+      const estSec = Math.round(totalChars / 15.5 + slides.length * 0.8);
+      const mins = Math.floor(estSec / 60);
+      const secs = String(estSec % 60).padStart(2, '0');
+      document.getElementById('estDurationBadge').textContent = `~${mins}:${secs} est.`;
+    }
+
+    function renderStoryboard() {
+      if (!state.projectConfig) return;
+      updateStoryboardMeta();
+      const slides = state.projectConfig.slides || [];
+      const container = document.getElementById('slidesContainer');
+      const projEnc = encodeURIComponent(state.currentProjectName);
+
+      container.innerHTML = slides.map((slide, idx) => {
+        const mediaName = slide.media || '';
+        const isVideo = /\.(mp4|mov|webm|mkv)$/i.test(mediaName);
+        const mediaUrl = mediaName ? `/api/projects/${projEnc}/media/${encodeURIComponent(mediaName)}` : '';
+        const script = slide.script || '';
+        const estSec = Math.max(1, Math.round(script.length / 15.5));
+        const numLabel = String(idx + 1).padStart(2, '0');
+
+        let mediaPreviewHtml = '';
+        if (mediaUrl && isVideo) {
+          mediaPreviewHtml = `<video src="${esc(mediaUrl)}" muted playsinline preload="metadata" class="w-full h-full object-contain bg-slate-950"></video>`;
+        } else if (mediaUrl) {
+          mediaPreviewHtml = `<img src="${esc(mediaUrl)}" alt="${esc(slide.title || '')}" class="w-full h-full object-contain bg-slate-950" />`;
+        } else {
+          mediaPreviewHtml = `
+            <div class="w-full h-full bg-slate-950 flex flex-col items-center justify-center p-4 text-center border-t-2 border-b-2 border-blue-600/60">
+              <div class="text-xs font-bold text-slate-200 line-clamp-2">${esc(slide.title || 'Title Card Slide')}</div>
+              <div class="text-[11px] text-slate-500 mt-1">No media selected</div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="slide-card bg-slate-900/90 border border-slate-800 hover:border-slate-700/90 rounded-2xl p-4 transition" data-slide-idx="${idx}">
+            <!-- Card Header -->
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800/80">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 font-mono text-xs font-bold flex items-center justify-center">${numLabel}</span>
+                <span class="text-xs font-medium text-slate-400 truncate max-w-[300px]">${esc(mediaName || 'Title Card')}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="move-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}
+                  class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 disabled:opacity-30 transition" title="Move Up">↑</button>
+                <button type="button" data-action="move-down" data-idx="${idx}" ${idx === slides.length - 1 ? 'disabled' : ''}
+                  class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 disabled:opacity-30 transition" title="Move Down">↓</button>
+                <button type="button" data-action="duplicate" data-idx="${idx}"
+                  class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition" title="Duplicate Slide">Copy</button>
+                <button type="button" data-action="delete" data-idx="${idx}"
+                  class="px-2 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-[11px] font-medium text-rose-300 transition" title="Delete Slide">Delete</button>
+              </div>
+            </div>
+
+            <!-- Card Body Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <!-- Media Column -->
+              <div class="md:col-span-5 space-y-2.5">
+                <div class="relative aspect-video rounded-xl overflow-hidden border border-slate-800 bg-slate-950 group">
+                  ${mediaPreviewHtml}
+                  ${slide.footer_link ? `
+                    <div class="live-footer-pill absolute bottom-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-blue-500/80 text-[10px] font-semibold text-white whitespace-nowrap max-w-[92%] truncate shadow">
+                      ${esc(slide.footer_link)}
+                    </div>
+                  ` : ''}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-action="upload-media" data-idx="${idx}"
+                    class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                    ↑ Upload Media
+                  </button>
+                  <button type="button" data-action="pick-media" data-idx="${idx}"
+                    class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                    ⊞ Pick Media
+                  </button>
+                </div>
+              </div>
+
+              <!-- Fields Column -->
+              <div class="md:col-span-7 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-400 mb-1">Slide Title</label>
+                    <input type="text" data-field="title" data-idx="${idx}" value="${esc(slide.title || '')}" placeholder="Slide heading..."
+                      class="slide-input w-full bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-400 mb-1">Bottom Web Link (optional)</label>
+                    <input type="text" data-field="footer_link" data-idx="${idx}" value="${esc(slide.footer_link || '')}" placeholder="e.g. Accès web : http://..."
+                      class="slide-input w-full bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-medium text-slate-400">Narration Script</label>
+                    <span class="slide-char-count text-[11px] font-mono text-slate-500" data-char-idx="${idx}">${script.length} chars · ~${estSec}s</span>
+                  </div>
+                  <textarea rows="4" data-field="script" data-idx="${idx}" placeholder="Write what the narrator says on this slide..."
+                    class="slide-input w-full bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-lg px-3 py-2 text-xs text-slate-100 leading-relaxed focus:outline-none resize-y">${esc(script)}</textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div class="flex-1 min-w-[200px]">
+                    <select data-field="voice_override" data-idx="${idx}"
+                      class="slide-voice-select w-full bg-slate-950 border border-slate-800 text-slate-300 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
+                      ${buildSlideVoiceOptions(slide.tts_provider, slide.voice)}
+                    </select>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="preview-motion" data-idx="${idx}"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition whitespace-nowrap" title="Preview this slide's motion & transition live">
+                      👁 Preview
+                    </button>
+                    <button type="button" data-action="test-audio" data-idx="${idx}"
+                      class="btn-slide-audio px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-xs font-semibold text-blue-300 transition whitespace-nowrap">
+                      ▶ Test Slide Audio
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      updateSlideAudioButtons();
+    }
+
+    function updateSlideAudioButtons() {
+      document.querySelectorAll('.btn-slide-audio').forEach(btn => {
+        const idx = btn.dataset.idx;
+        const isPlaying = state.playingKey === `slide:${idx}`;
+        btn.textContent = isPlaying ? '■ Stop Audio' : '▶ Test Slide Audio';
+        btn.className = isPlaying
+          ? 'btn-slide-audio px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-semibold text-rose-300 transition whitespace-nowrap'
+          : 'btn-slide-audio px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-xs font-semibold text-blue-300 transition whitespace-nowrap';
+      });
+    }
+
+    // ---------------- Audio Preview Handlers ----------------
+    async function playVoiceSample(provider, voiceId, previewUrl) {
+      const key = `voice:${provider}:${voiceId}`;
+      if (state.playingKey === key) {
+        stopAudioPreview();
+        return;
+      }
+      stopAudioPreview();
+      state.playingKey = key;
+      renderVoiceList();
+
+      try {
+        if (previewUrl) {
+          audioEl.volume = 1.0;
+          audioEl.src = previewUrl;
+          await audioEl.play();
+          return;
+        }
+        const isEn = voiceId.toLowerCase().startsWith('en') || voiceId.startsWith('af_') || voiceId.startsWith('am_');
+        const sampleText = isEn
+          ? 'Welcome to Video Studio. This is a preview of your selected voice narration.'
+          : 'Bienvenue dans Video Studio. Voici un aperçu de la voix sélectionnée pour votre présentation.';
+
+        const res = await api('/api/preview-tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: sampleText,
+            tts_provider: provider,
+            voice: voiceId,
+            rate: state.projectConfig?.rate || '+0%',
+          }),
+        });
+        const blob = await res.blob();
+        audioEl.volume = 1.0;
+        audioEl.src = URL.createObjectURL(blob);
+        await audioEl.play();
+      } catch (err) {
+        stopAudioPreview();
+        toast(`Preview failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function playSlideAudio(idx) {
+      const key = `slide:${idx}`;
+      if (state.playingKey === key) {
+        stopAudioPreview();
+        return;
+      }
+      const slide = state.projectConfig.slides[idx];
+      if (!slide || !(slide.script || '').trim()) {
+        toast('Add a narration script before testing slide audio.', 'error');
+        return;
+      }
+      stopAudioPreview();
+      state.playingKey = key;
+      updateSlideAudioButtons();
+
+      const provider = slide.tts_provider || state.projectConfig.tts_provider || 'edge';
+      const voice = slide.voice || state.projectConfig.voice || 'fr-FR-HenriNeural';
+
+      try {
+        const res = await api('/api/preview-tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: slide.script,
+            tts_provider: provider,
+            voice,
+            rate: slide.rate || state.projectConfig.rate || '+0%',
+          }),
+        });
+        const blob = await res.blob();
+        audioEl.volume = 1.0;
+        audioEl.src = URL.createObjectURL(blob);
+        await audioEl.play();
+      } catch (err) {
+        stopAudioPreview();
+        toast(`Audio test failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function playMusicPreview(path, url) {
+      const key = `music:${path}`;
+      if (state.playingKey === key) {
+        stopAudioPreview();
+        return;
+      }
+      stopAudioPreview();
+      state.playingKey = key;
+      renderMusicList();
+      try {
+        audioEl.src = url;
+        audioEl.volume = Math.min(1.0, Math.max(0.18, (state.projectConfig?.bg_music_volume ?? 0.08) * 3.0));
+        await audioEl.play();
+      } catch (err) {
+        stopAudioPreview();
+        toast(`Could not play track: ${err.message}`, 'error');
+      }
+    }
+
+    // ---------------- Save & Render ----------------
+    async function saveProject(silent = false) {
+      if (!state.currentProjectName || !state.projectConfig) return;
+      await api(`/api/projects/${encodeURIComponent(state.currentProjectName)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state.projectConfig),
+      });
+      markDirty(false);
+      if (!silent) toast('Project saved successfully!', 'success');
+    }
+
+    async function triggerRender() {
+      if (!state.currentProjectName) return;
+      try {
+        if (state.dirty) await saveProject(true);
+        await api(`/api/projects/${encodeURIComponent(state.currentProjectName)}/render`, { method: 'POST' });
+        showRenderBanner({ status: 'rendering', percent: 3, message: 'Starting video render...' });
+        startRenderPolling();
+      } catch (err) {
+        toast(`Render error: ${err.message}`, 'error');
+      }
+    }
+
+    function showRenderBanner(st) {
+      const banner = document.getElementById('renderBanner');
+      const dot = document.getElementById('renderStatusDot');
+      const msg = document.getElementById('renderStatusMsg');
+      const pct = document.getElementById('renderStatusPct');
+      const bar = document.getElementById('renderProgressBar');
+      const btnWatch = document.getElementById('btnBannerWatch');
+      const btnDismiss = document.getElementById('btnDismissBanner');
+      const btnRender = document.getElementById('btnRender');
+      const renderLbl = document.getElementById('renderBtnLabel');
+
+      if (st.status === 'idle') {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      msg.textContent = st.status === 'error' ? `Error: ${st.error || st.message}` : (st.message || 'Rendering...');
+      pct.textContent = `${st.percent ?? 0}%`;
+      bar.style.width = `${st.percent ?? 0}%`;
+
+      if (st.status === 'rendering') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-blue-400 animate-ping shrink-0';
+        bar.className = 'h-full bg-gradient-to-r from-blue-500 to-indigo-400 rounded-full transition-all duration-300 animate-pulse-bar';
+        btnWatch.classList.add('hidden');
+        btnDismiss.classList.add('hidden');
+        btnRender.disabled = true;
+        renderLbl.textContent = `Rendering ${st.current_slide}/${st.total_slides}...`;
+      } else if (st.status === 'done') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        bar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+        btnWatch.classList.remove('hidden');
+        btnDismiss.classList.remove('hidden');
+        btnRender.disabled = false;
+        renderLbl.textContent = 'Generate Video';
+      } else if (st.status === 'error') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+        bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+        btnWatch.classList.add('hidden');
+        btnDismiss.classList.remove('hidden');
+        btnRender.disabled = false;
+        renderLbl.textContent = 'Generate Video';
+      }
+    }
+
+    function startRenderPolling() {
+      if (state.renderPollTimer) clearInterval(state.renderPollTimer);
+      state.renderPollTimer = setInterval(async () => {
+        try {
+          const res = await api('/api/render-status');
+          const st = await res.json();
+          showRenderBanner(st);
+          if (st.status === 'done') {
+            clearInterval(state.renderPollTimer);
+            state.renderPollTimer = null;
+            toast('Video rendered successfully!', 'success');
+            if (st.project === state.currentProjectName) {
+              const pRes = await api(`/api/projects/${encodeURIComponent(state.currentProjectName)}`);
+              state.projectMeta = await pRes.json();
+              updateWatchButton();
+            }
+          } else if (st.status === 'error') {
+            clearInterval(state.renderPollTimer);
+            state.renderPollTimer = null;
+            toast(`Render failed: ${st.error}`, 'error');
+          }
+        } catch (_) {}
+      }, 1200);
+    }
+
+    function updateWatchButton() {
+      const hasVid = Boolean(state.projectMeta?.has_video);
+      document.getElementById('btnWatch').disabled = !hasVid;
+      document.getElementById('btnExportEmail').disabled = !hasVid;
+    }
+
+    function openVideoModal() {
+      if (!state.projectMeta?.has_video || !state.projectMeta?.video_url) return;
+      stopAudioPreview();
+      const player = document.getElementById('videoPlayer');
+      const dl = document.getElementById('btnDownloadVideo');
+      const url = state.projectMeta.video_url;
+      player.src = url;
+      dl.href = url;
+      dl.download = state.projectConfig.output_file || `${state.currentProjectName}.mp4`;
+      document.getElementById('videoModalTitle').textContent = state.projectConfig.output_file || state.currentProjectName;
+      document.getElementById('videoModalMeta').textContent = state.projectMeta.video_size_mb
+        ? `${state.projectMeta.video_size_mb} MB · MP4 1080p`
+        : 'MP4 1080p';
+      document.getElementById('modalWatchVideo').classList.remove('hidden');
+      player.play().catch(() => {});
+    }
+
+    // ---------------- Media Picker ----------------
+    function openMediaPicker(slideIdx) {
+      state.pickerSlideIndex = slideIdx;
+      document.getElementById('mediaPickerSubtitle').textContent = `projects/${state.currentProjectName}/media/`;
+      renderMediaPickerGrid();
+      document.getElementById('modalMediaPicker').classList.remove('hidden');
+    }
+
+    function renderMediaPickerGrid() {
+      const grid = document.getElementById('mediaPickerGrid');
+      const currentMedia = state.projectConfig.slides[state.pickerSlideIndex]?.media || '';
+      if (state.projectMedia.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">No media files uploaded in this project yet. Click "+ Upload Media" above.</div>`;
+        return;
+      }
+      grid.innerHTML = state.projectMedia.map(m => {
+        const active = m.name === currentMedia;
+        return `
+          <div data-choose-media="${esc(m.name)}"
+            class="media-pick-item rounded-xl overflow-hidden border cursor-pointer transition bg-slate-950 ${
+              active ? 'border-blue-500 ring-2 ring-blue-500/40' : 'border-slate-800 hover:border-slate-600'
+            }">
+            <div class="aspect-video bg-black flex items-center justify-center overflow-hidden">
+              ${m.type === 'video'
+                ? `<video src="${esc(m.url)}" muted preload="metadata" class="w-full h-full object-contain"></video>`
+                : `<img src="${esc(m.url)}" alt="${esc(m.name)}" class="w-full h-full object-contain" />`}
+            </div>
+            <div class="p-2 text-[11px] text-slate-200 truncate" title="${esc(m.name)}">${esc(m.name)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------- Event Listeners ----------------
+    document.getElementById('projectSelect').addEventListener('change', async (e) => {
+      await openProject(e.target.value);
+    });
+
+    document.getElementById('btnSave').addEventListener('click', () => saveProject(false));
+    document.getElementById('btnRender').addEventListener('click', triggerRender);
+    document.getElementById('btnWatch').addEventListener('click', openVideoModal);
+    document.getElementById('btnBannerWatch').addEventListener('click', openVideoModal);
+    document.getElementById('btnDismissBanner').addEventListener('click', () => {
+      document.getElementById('renderBanner').classList.add('hidden');
+    });
+
+    // Keyboard shortcut Ctrl+S to save
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveProject(false);
+      }
+    });
+
+    // Modals close
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.closeModal;
+        document.getElementById(id).classList.add('hidden');
+        if (id === 'modalWatchVideo') {
+          const player = document.getElementById('videoPlayer');
+          player.pause();
+          player.src = '';
+        } else if (id === 'modalMotionPreview') {
+          if (modalPreviewTimer) clearTimeout(modalPreviewTimer);
+          stopAudioPreview();
+        }
+      });
+    });
+
+    // Rename & Delete Project Actions
+    document.getElementById('btnRenameProject').addEventListener('click', async () => {
+      const current = state.currentProjectName;
+      if (!current) { toast('No project selected.', 'error'); return; }
+      const rawNew = prompt(`Rename project "${current}" to:`, current);
+      if (!rawNew || rawNew.trim() === current) return;
+      try {
+        const res = await api(`/api/projects/${encodeURIComponent(current)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ new_name: rawNew.trim() }),
+        });
+        const data = await res.json();
+        toast(`Renamed project to '${data.name}'!`, 'success');
+        await loadProjects(data.name);
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('btnDeleteProject').addEventListener('click', async () => {
+      const current = state.currentProjectName;
+      if (!current) { toast('No project selected.', 'error'); return; }
+      if (!confirm(`Permanently delete project "${current}" including its media and .build_cache?`)) return;
+      try {
+        await api(`/api/projects/${encodeURIComponent(current)}`, { method: 'DELETE' });
+        toast(`Deleted project '${current}'.`, 'success');
+        await loadProjects();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('btnCleanupVideoAssets').addEventListener('click', async () => {
+      const current = state.currentProjectName;
+      if (!current) { toast('No project selected.', 'error'); return; }
+      try {
+        const previewRes = await api(`/api/projects/${encodeURIComponent(current)}/cleanup-assets?dry_run=true`, { method: 'POST' });
+        const p = await previewRes.json();
+        if (!p.orphaned_media_count && !p.cache_files_count) {
+          toast(`Project '${current}' has no unused media or cache files.`, 'info');
+          return;
+        }
+        const mediaLines = (p.orphaned_media || []).slice(0, 6).map(m => `• ${m.name} (${m.size_kb} KB)`).join('\n');
+        const msg = `Cleanup preview for "${current}" (${p.total_reclaimable_kb} KB total):\n`
+          + `- Orphaned media files: ${p.orphaned_media_count} (${p.orphaned_media_kb} KB)\n`
+          + (mediaLines ? `${mediaLines}\n` : '')
+          + `- Stale .build_cache files: ${p.cache_files_count} (${p.cache_size_kb} KB)\n\nProceed with cleanup?`;
+        if (!confirm(msg)) return;
+        const delRes = await api(`/api/projects/${encodeURIComponent(current)}/cleanup-assets?dry_run=false`, { method: 'POST' });
+        const d = await delRes.json();
+        toast(`Cleaned ${d.deleted_media_count} orphaned media & ${d.cleared_cache_files} cache files (${d.total_reclaimable_kb} KB freed).`, 'success');
+        await openProject(current);
+      } catch (err) {
+        toast(`Cleanup failed: ${err.message}`, 'error');
+      }
+    });
+
+    document.getElementById('toggleOfflinePiperFallback').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.offline_tts_fallback = e.target.checked;
+      markDirty(true);
+    });
+
+    // New Project Modal
+    document.getElementById('btnNewProject').addEventListener('click', () => {
+      document.getElementById('newProjectNameInput').value = '';
+      document.getElementById('newProjectSlugPreview').textContent = 'projects/my_presentation/';
+      document.getElementById('modalNewProject').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newProjectNameInput').focus(), 50);
+    });
+
+    document.getElementById('newProjectNameInput').addEventListener('input', (e) => {
+      const slug = e.target.value.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/_+/g, '_').replace(/^[_-]+|[_-]+$/g, '');
+      document.getElementById('newProjectSlugPreview').textContent = `projects/${slug || 'my_presentation'}/`;
+    });
+
+    document.getElementById('btnConfirmNewProject').addEventListener('click', async () => {
+      const name = document.getElementById('newProjectNameInput').value.trim();
+      if (!name) { toast('Enter a project name.', 'error'); return; }
+      try {
+        const res = await api('/api/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            voice: state.selectedVoice.voice_id,
+            tts_provider: state.selectedVoice.provider,
+          }),
+        });
+        const data = await res.json();
+        document.getElementById('modalNewProject').classList.add('hidden');
+        toast(`Created project '${data.name}'!`, 'success');
+        await loadProjects(data.name);
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    // Provider Tabs & Accent Filters & Search
+    document.querySelectorAll('.provider-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeVoiceTab = btn.dataset.providerTab;
+        renderVoiceTabs();
+        renderVoiceList();
+      });
+    });
+
+    document.querySelectorAll('.accent-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.accentFilter = btn.dataset.accentFilter;
+        renderVoiceTabs();
+        renderVoiceList();
+      });
+    });
+
+    document.getElementById('voiceSearchInput').addEventListener('input', (e) => {
+      state.voiceSearch = e.target.value;
+      renderVoiceList();
+    });
+
+    // ElevenLabs API Key Save
+    document.getElementById('btnSaveElKey').addEventListener('click', async () => {
+      const key = document.getElementById('elApiKeyInput').value.trim();
+      const btn = document.getElementById('btnSaveElKey');
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await api('/api/settings/elevenlabs-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ api_key: key }),
+        });
+        const data = await res.json();
+        toast(data.message, data.connected ? 'success' : 'info');
+        document.getElementById('elApiKeyInput').value = '';
+        await loadVoices(true);
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Connect';
+      }
+    });
+
+    // Voice List Click Delegation
+    document.getElementById('voiceList').addEventListener('click', (e) => {
+      const playBtn = e.target.closest('.btn-play-voice');
+      if (playBtn) {
+        e.stopPropagation();
+        playVoiceSample(playBtn.dataset.playProvider, playBtn.dataset.playVoice, playBtn.dataset.previewUrl);
+        return;
+      }
+      const card = e.target.closest('.voice-card');
+      if (card) {
+        const vid = card.dataset.selectVoice;
+        const prov = card.dataset.selectProvider;
+        state.selectedVoice = { provider: prov, voice_id: vid, name: findVoiceName(prov, vid) };
+        if (state.projectConfig) {
+          state.projectConfig.tts_provider = prov;
+          state.projectConfig.voice = vid;
+          markDirty(true);
+          syncSidebarControls();
+          renderStoryboard();
+        }
+        renderVoiceList();
+      }
+    });
+
+    // Apply Voice to All Slides
+    document.getElementById('btnApplyVoiceAll').addEventListener('click', () => {
+      if (!state.projectConfig) return;
+      state.projectConfig.tts_provider = state.selectedVoice.provider;
+      state.projectConfig.voice = state.selectedVoice.voice_id;
+      state.projectConfig.slides.forEach(s => {
+        delete s.voice;
+        delete s.tts_provider;
+      });
+      markDirty(true);
+      syncSidebarControls();
+      renderStoryboard();
+      toast(`Applied '${state.selectedVoice.name}' to all slides.`, 'success');
+    });
+
+    // Music Library Click Delegation & Volume Slider & Upload
+    document.getElementById('musicList').addEventListener('click', (e) => {
+      const playBtn = e.target.closest('.btn-play-music');
+      if (playBtn) {
+        e.stopPropagation();
+        playMusicPreview(playBtn.dataset.playMusic, playBtn.dataset.musicUrl);
+        return;
+      }
+      const card = e.target.closest('.music-card');
+      if (card && state.projectConfig) {
+        state.projectConfig.bg_music = card.dataset.selectMusic;
+        markDirty(true);
+        renderMusicList();
+      }
+    });
+
+    document.getElementById('musicVolumeSlider').addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      document.getElementById('musicVolumeLabel').textContent = `${pct}%`;
+      if (state.projectConfig) {
+        state.projectConfig.bg_music_volume = Number((pct / 100).toFixed(3));
+        markDirty(true);
+      }
+      if (state.playingKey && state.playingKey.startsWith('music:')) {
+        audioEl.volume = Math.min(1.0, Math.max(0.05, (pct / 100) * 3.0));
+      }
+    });
+
+    document.getElementById('btnUploadMusic').addEventListener('click', () => {
+      document.getElementById('musicFileInput').click();
+    });
+
+    document.getElementById('musicFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await api('/api/music/upload', { method: 'POST', body: fd });
+        const track = await res.json();
+        await loadMusic();
+        if (state.projectConfig) {
+          state.projectConfig.bg_music = track.path;
+          markDirty(true);
+          renderMusicList();
+        }
+        toast(`Uploaded music: ${track.title}`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    // Animation & Transition Studio Controls
+    const MOTION_LABELS = {
+      none: 'None (Static)',
+      ken_burns_in: 'Ken Burns Zoom-In',
+      ken_burns_out: 'Zoom-Out Reveal',
+      pan_right: 'Pan Right',
+      float_pulse: 'Gentle Float',
+    };
+    const TRANSITION_LABELS = {
+      none: 'None (Hard Cut)',
+      crossfade: 'Crossfade',
+      slide_left: 'Slide Left',
+      slide_right: 'Slide Right',
+      slide_up: 'Slide Up',
+      zoom_fade: 'Zoom Fade',
+    };
+
+    function clearPerSlideMotionTransitions() {
+      if (!state.projectConfig?.slides) return;
+      state.projectConfig.slides.forEach(s => {
+        delete s.motion;
+        delete s.transition;
+      });
+    }
+
+    function resolveEffectiveMotion(slide, cfg) {
+      const animOn = cfg.enable_animations !== false;
+      const defMotion = cfg.default_motion || 'ken_burns_in';
+      const animOverlays = cfg.animate_overlays !== false;
+      return animOn ? { motion: defMotion, overlays: animOverlays } : { motion: 'none', overlays: false };
+    }
+
+    function resolveEffectiveTransition(slide, cfg) {
+      const trOn = cfg.enable_transitions !== false;
+      const defTr = cfg.default_transition || 'slide_left';
+      return trOn ? defTr : 'none';
+    }
+
+    function buildStageSlideHTML(slide, cfg, isLarge = false, animateMotion = true, animateOverlaysFlag = null) {
+      const projEnc = encodeURIComponent(state.currentProjectName || '');
+      const mediaName = slide.media || '';
+      const isVideo = /\.(mp4|mov|webm|mkv)$/i.test(mediaName);
+      const mediaUrl = mediaName ? `/api/projects/${projEnc}/media/${encodeURIComponent(mediaName)}` : '';
+      const { motion, overlays } = resolveEffectiveMotion(slide, cfg);
+      const motionCls = animateMotion ? `motion-${motion}` : 'motion-none';
+      const doOverlays = animateOverlaysFlag !== null ? animateOverlaysFlag : (animateMotion && overlays);
+      const ovCls = doOverlays ? 'overlay-anim' : '';
+      const hasTitle = Boolean((slide.title || '').trim());
+      const hasFooter = Boolean((slide.footer_link || '').trim());
+      const hasSubs = Boolean(cfg.enable_subtitles) && Boolean((slide.script || '').trim());
+
+      const topPad = isLarge ? (hasTitle ? 'pt-12' : 'pt-4') : (hasTitle ? 'pt-6' : 'pt-2');
+      let botPad = isLarge ? 'pb-5' : 'pb-2.5';
+      if (hasFooter && hasSubs) botPad = isLarge ? 'pb-28' : 'pb-12';
+      else if (hasFooter) botPad = isLarge ? 'pb-20' : 'pb-9';
+      else if (hasSubs) botPad = isLarge ? 'pb-16' : 'pb-8';
+      const sidePad = isLarge ? 'px-6' : 'px-3';
+
+      let innerContent = '';
+      if (mediaUrl && !isVideo) {
+        innerContent = `
+          <div class="w-full h-full ${topPad} ${botPad} ${sidePad} flex items-center justify-center">
+            <div class="w-full h-full rounded-lg overflow-hidden stage-card-shadow bg-slate-950 flex items-center justify-center">
+              <img src="${esc(mediaUrl)}" class="w-full h-full object-contain ${motionCls}" />
+            </div>
+          </div>`;
+      } else if (mediaUrl && isVideo) {
+        innerContent = `
+          <div class="w-full h-full ${topPad} ${botPad} ${sidePad} flex items-center justify-center">
+            <div class="w-full h-full rounded-lg overflow-hidden stage-card-shadow bg-black flex items-center justify-center">
+              <video src="${esc(mediaUrl)}" muted autoplay loop playsinline class="w-full h-full object-contain"></video>
+            </div>
+          </div>`;
+      } else {
+        innerContent = `
+          <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+            <div class="${isLarge ? 'text-2xl' : 'text-xs'} font-bold text-white">${esc(slide.title || 'Slide')}</div>
+            <div class="${isLarge ? 'text-sm mt-2' : 'text-[9px] mt-1'} text-slate-400 line-clamp-2 max-w-[80%]">${esc(slide.script || '')}</div>
+          </div>`;
+      }
+
+      const titleBar = hasTitle ? `
+        <div class="${ovCls} absolute top-0 inset-x-0 ${isLarge ? 'h-10 px-4 text-sm' : 'h-5 px-2 text-[9px]'} bg-slate-950/90 border-b-2 border-blue-600 flex items-center font-bold text-white truncate z-10">
+          ${esc(slide.title)}
+        </div>` : '';
+
+      const footerPosCls = hasSubs
+        ? (isLarge ? 'bottom-16' : 'bottom-7')
+        : (isLarge ? 'bottom-10' : 'bottom-4');
+
+      const footerPill = hasFooter ? `
+        <div class="${ovCls} absolute ${footerPosCls} ${isLarge ? 'px-4 py-1 text-xs' : 'px-2 py-0.5 text-[8px]'} left-1/2 -translate-x-1/2 rounded-full bg-slate-950/95 border border-blue-500 font-semibold text-white whitespace-nowrap max-w-[90%] truncate shadow-lg z-10">
+          ${esc(slide.footer_link)}
+        </div>` : '';
+
+      const firstCaption = hasSubs ? (slide.script || '').trim().split(/(?<=[.!?])\s+/)[0].slice(0, 88) : '';
+      const subtitleBar = hasSubs ? `
+        <div class="absolute ${isLarge ? 'bottom-3 px-4 py-1.5 text-xs rounded-xl' : 'bottom-1 px-2 py-0.5 text-[7px] rounded-md'} left-1/2 -translate-x-1/2 bg-slate-950/90 border border-slate-500/40 text-slate-100 font-semibold text-center max-w-[86%] truncate shadow-lg z-10">
+          ${esc(firstCaption)}
+        </div>` : '';
+
+      return `<div class="absolute inset-0 stage-bg overflow-hidden">${innerContent}${titleBar}${footerPill}${subtitleBar}</div>`;
+    }
+
+    // 1) Dedicated Live Preview for Slide Motion & Banner Entrance ONLY
+    function playMotionPreview() {
+      const stage = document.getElementById('motionPreviewStage');
+      const caption = document.getElementById('motionPreviewCaption');
+      const cfg = state.projectConfig;
+      if (!stage || !cfg || !cfg.slides || cfg.slides.length === 0) return;
+
+      const s1 = cfg.slides[0];
+      const { motion, overlays } = resolveEffectiveMotion(s1, cfg);
+      stage.innerHTML = '';
+      // Force fresh DOM mount so CSS keyframes restart cleanly every time
+      requestAnimationFrame(() => {
+        stage.innerHTML = `<div class="absolute inset-0">${buildStageSlideHTML(s1, cfg, false, true, overlays)}</div>`;
+      });
+      caption.textContent = `${MOTION_LABELS[motion] || motion} · Banners: ${overlays ? 'Animated' : 'Instant'}`;
+    }
+
+    // 2) Dedicated Live Preview for Slide Transition ONLY (Slide 1 -> Slide 2)
+    let transitionPreviewTimer = null;
+    function playTransitionPreview() {
+      const stage = document.getElementById('transitionPreviewStage');
+      const caption = document.getElementById('transitionPreviewCaption');
+      const cfg = state.projectConfig;
+      if (!stage || !cfg || !cfg.slides || cfg.slides.length === 0) return;
+
+      if (transitionPreviewTimer) clearTimeout(transitionPreviewTimer);
+      const s1 = cfg.slides[0];
+      const s2 = cfg.slides[1] || cfg.slides[0];
+      const dur = Number(cfg.transition_duration ?? 0.4);
+      const tr = resolveEffectiveTransition(s2, cfg);
+      stage.style.setProperty('--tr-dur', `${dur}s`);
+
+      // Keep both slides static inside the transition stage so the transition effect itself is crystal clear
+      stage.innerHTML = `<div class="absolute inset-0" id="trLayerA">${buildStageSlideHTML(s1, cfg, false, false, false)}</div>`;
+      caption.textContent = tr === 'none'
+        ? 'None (Hard Cut)'
+        : `${TRANSITION_LABELS[tr] || tr} · ${dur}s`;
+
+      transitionPreviewTimer = setTimeout(() => {
+        const layerA = document.getElementById('trLayerA');
+        if (!layerA) return;
+        if (tr === 'none') {
+          stage.innerHTML = `<div class="absolute inset-0">${buildStageSlideHTML(s2, cfg, false, false, false)}</div>`;
+        } else {
+          const layerB = document.createElement('div');
+          layerB.className = `absolute inset-0 tr-in-${tr}`;
+          layerB.innerHTML = buildStageSlideHTML(s2, cfg, false, false, false);
+          layerA.classList.add(`tr-out-${tr}`);
+          stage.appendChild(layerB);
+          setTimeout(() => { if (layerA.parentNode) layerA.remove(); }, Math.round(dur * 1000) + 80);
+        }
+      }, 900);
+    }
+
+    function playSidebarPreview() {
+      playMotionPreview();
+      playTransitionPreview();
+    }
+
+    let modalPreviewIndex = 0;
+    let modalPreviewTimer = null;
+    function openMotionPreviewModal(slideIdx) {
+      const cfg = state.projectConfig;
+      if (!cfg || !cfg.slides || cfg.slides.length === 0) return;
+      modalPreviewIndex = Math.max(0, Math.min(cfg.slides.length - 1, slideIdx));
+      document.getElementById('modalMotionPreview').classList.remove('hidden');
+      runModalSlidePreview();
+    }
+
+    function runModalSlidePreview() {
+      const cfg = state.projectConfig;
+      const slides = cfg?.slides || [];
+      if (!slides.length) return;
+      if (modalPreviewTimer) clearTimeout(modalPreviewTimer);
+
+      const idx = modalPreviewIndex;
+      const curr = slides[idx];
+      const prev = idx > 0 ? slides[idx - 1] : null;
+      const dur = Number(cfg.transition_duration ?? 0.4);
+      const { motion, overlays } = resolveEffectiveMotion(curr, cfg);
+      const tr = prev ? resolveEffectiveTransition(curr, cfg) : 'none';
+
+      document.getElementById('motionModalTitle').textContent =
+        `Slide ${String(idx + 1).padStart(2, '0')} — ${curr.title || 'Untitled'}`;
+      document.getElementById('motionModalSubtitle').textContent =
+        `Motion: ${MOTION_LABELS[motion] || motion}  |  Transition In: ${prev ? `${TRANSITION_LABELS[tr] || tr} (${dur}s)` : 'First Slide'}  |  Banners: ${overlays ? 'Animated' : 'Instant'}`;
+      document.getElementById('btnMotionPrevSlide').disabled = idx === 0;
+      document.getElementById('btnMotionNextSlide').disabled = idx === slides.length - 1;
+
+      const stage = document.getElementById('modalPreviewStage');
+      const phaseEl = document.getElementById('motionModalPhase');
+      stage.style.setProperty('--tr-dur', `${dur}s`);
+
+      if (!prev) {
+        phaseEl.textContent = `Showing Slide 01 (${MOTION_LABELS[motion] || motion})`;
+        stage.innerHTML = `<div class="absolute inset-0">${buildStageSlideHTML(curr, cfg, true, true)}</div>`;
+        return;
+      }
+
+      // Show previous slide briefly (0.85s), then transition cleanly into target slide
+      phaseEl.textContent = `From Slide ${String(idx).padStart(2, '0')} → transitioning with ${TRANSITION_LABELS[tr] || tr} (${dur}s)...`;
+      stage.innerHTML = `<div class="absolute inset-0" id="modLayerPrev">${buildStageSlideHTML(prev, cfg, true, false)}</div>`;
+
+      modalPreviewTimer = setTimeout(() => {
+        const layerPrev = document.getElementById('modLayerPrev');
+        if (!layerPrev) return;
+        phaseEl.textContent = `Playing Slide ${String(idx + 1).padStart(2, '0')} (${MOTION_LABELS[motion] || motion})`;
+        if (tr === 'none') {
+          stage.innerHTML = `<div class="absolute inset-0">${buildStageSlideHTML(curr, cfg, true, true)}</div>`;
+        } else {
+          const layerCurr = document.createElement('div');
+          layerCurr.className = `absolute inset-0 tr-in-${tr}`;
+          layerCurr.innerHTML = buildStageSlideHTML(curr, cfg, true, true);
+          layerPrev.classList.add(`tr-out-${tr}`);
+          stage.appendChild(layerCurr);
+          setTimeout(() => { if (layerPrev.parentNode) layerPrev.remove(); }, Math.round(dur * 1000) + 100);
+        }
+      }, 850);
+    }
+
+    document.getElementById('btnReplayMotionPreview').addEventListener('click', playMotionPreview);
+    document.getElementById('btnReplayTransitionPreview').addEventListener('click', playTransitionPreview);
+    document.getElementById('btnExpandSidebarPreview').addEventListener('click', () => {
+      const targetIdx = (state.projectConfig?.slides?.length || 0) > 1 ? 1 : 0;
+      openMotionPreviewModal(targetIdx);
+    });
+    document.getElementById('btnMotionReplay').addEventListener('click', runModalSlidePreview);
+    document.getElementById('btnMotionPrevSlide').addEventListener('click', () => {
+      if (modalPreviewIndex > 0) { modalPreviewIndex--; runModalSlidePreview(); }
+    });
+    document.getElementById('btnMotionNextSlide').addEventListener('click', () => {
+      if (modalPreviewIndex < (state.projectConfig?.slides?.length || 1) - 1) { modalPreviewIndex++; runModalSlidePreview(); }
+    });
+    document.getElementById('btnMotionPlayAudio').addEventListener('click', () => {
+      runModalSlidePreview();
+      playSlideAudio(modalPreviewIndex);
+    });
+
+    document.getElementById('toggleEnableAnimations').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.enable_animations = e.target.checked;
+      clearPerSlideMotionTransitions();
+      document.getElementById('animationControlsWrap').classList.toggle('opacity-50', !e.target.checked);
+      markDirty(true);
+      playMotionPreview();
+    });
+
+    document.getElementById('defaultMotionSelect').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.default_motion = e.target.value;
+      clearPerSlideMotionTransitions();
+      markDirty(true);
+      playMotionPreview();
+    });
+
+    document.getElementById('toggleAnimateOverlays').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.animate_overlays = e.target.checked;
+      clearPerSlideMotionTransitions();
+      markDirty(true);
+      playMotionPreview();
+    });
+
+    document.getElementById('toggleEnableTransitions').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.enable_transitions = e.target.checked;
+      clearPerSlideMotionTransitions();
+      document.getElementById('transitionControlsWrap').classList.toggle('opacity-50', !e.target.checked);
+      markDirty(true);
+      playTransitionPreview();
+    });
+
+    document.getElementById('defaultTransitionSelect').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.default_transition = e.target.value;
+      clearPerSlideMotionTransitions();
+      markDirty(true);
+      playTransitionPreview();
+    });
+
+    document.getElementById('transitionDurationSelect').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.transition_duration = Number(e.target.value);
+      clearPerSlideMotionTransitions();
+      markDirty(true);
+      playTransitionPreview();
+    });
+
+    document.getElementById('toggleEnableSubtitles').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.enable_subtitles = e.target.checked;
+      markDirty(true);
+      playSidebarPreview();
+    });
+
+    document.getElementById('rateSelect').addEventListener('change', (e) => {
+      if (!state.projectConfig) return;
+      state.projectConfig.rate = e.target.value;
+      markDirty(true);
+    });
+
+    // Convert current Video Project -> Editable PAD PDF Manual Draft
+    document.getElementById('btnCreatePdfManual').addEventListener('click', async () => {
+      if (!state.currentProjectName) {
+        toast('Load or save a video project first.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnCreatePdfManual');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Preparing PDF Draft...';
+      try {
+        if (state.dirty) await saveProject(true);
+        const res = await api('/api/pdf-manual/convert-from-video', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project_name: state.currentProjectName }),
+        });
+        const data = await res.json();
+        toast(`Draft ready! Opening editable PDF Manual editor...`, 'success');
+        window.location.href = data.editor_url;
+      } catch (err) {
+        toast(`Conversion failed: ${err.message}`, 'error');
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    });
+
+    // Download PPTX & Export for Email
+    document.getElementById('btnDownloadPptx').addEventListener('click', async () => {
+      if (!state.currentProjectName) return;
+      const btn = document.getElementById('btnDownloadPptx');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Building PPTX...';
+      try {
+        if (state.dirty) await saveProject(true);
+        const url = `/api/projects/${encodeURIComponent(state.currentProjectName)}/pptx?rebuild=true&t=${Date.now()}`;
+        const res = await api(url);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${state.currentProjectName}.pptx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast(`Downloaded ${state.currentProjectName}.pptx!`, 'success');
+      } catch (err) {
+        toast(`PPTX export failed: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    });
+
+    let selectedEmailTargetMb = 15;
+    function syncEmailTargetButtons() {
+      document.querySelectorAll('.email-mb-btn').forEach(btn => {
+        const active = Number(btn.dataset.emailMb) === selectedEmailTargetMb;
+        btn.className = active
+          ? 'email-mb-btn py-2 px-3 rounded-xl border text-xs font-semibold bg-violet-600/25 border-violet-500 text-violet-200 transition'
+          : 'email-mb-btn py-2 px-3 rounded-xl border text-xs font-semibold bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 transition';
+      });
+    }
+
+    document.querySelectorAll('.email-mb-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedEmailTargetMb = Number(btn.dataset.emailMb);
+        syncEmailTargetButtons();
+      });
+    });
+
+    document.getElementById('btnExportEmail').addEventListener('click', () => {
+      if (!state.currentProjectName) return;
+      syncEmailTargetButtons();
+      document.getElementById('emailExportResult').classList.add('hidden');
+      document.getElementById('modalExportEmail').classList.remove('hidden');
+    });
+
+    document.getElementById('btnRunEmailExport').addEventListener('click', async () => {
+      if (!state.currentProjectName) return;
+      const btn = document.getElementById('btnRunEmailExport');
+      btn.disabled = true;
+      btn.textContent = 'Compressing video & packaging ZIP...';
+      try {
+        if (state.dirty) await saveProject(true);
+        const includePptx = document.getElementById('emailIncludePptx').checked;
+        const res = await api(`/api/projects/${encodeURIComponent(state.currentProjectName)}/export-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_mb: selectedEmailTargetMb, include_pptx: includePptx }),
+        });
+        const data = await res.json();
+        const zipLink = document.getElementById('linkDownloadEmailZip');
+        const mp4Link = document.getElementById('linkDownloadEmailMp4');
+        zipLink.href = data.zip_url;
+        zipLink.download = data.zip_filename;
+        zipLink.textContent = `↓ ZIP (${data.zip_size_mb} MB)`;
+        mp4Link.href = data.email_mp4_url;
+        mp4Link.download = data.email_mp4_filename;
+        mp4Link.textContent = `↓ Email MP4 (${data.email_mp4_size_mb} MB)`;
+
+        const pptxInfo = data.include_pptx ? ` + PPTX ${data.pptx_size_mb} MB` : '';
+        const warnSuffix = data.warning ? ` · ⚠️ ${data.warning}` : '';
+        document.getElementById('emailSizeSummary').textContent =
+          `Orig ${data.original_mp4_size_mb} MB → ${data.email_mp4_size_mb} MB${pptxInfo}${warnSuffix}`;
+        document.getElementById('emailExportResult').classList.remove('hidden');
+        toast(data.warning ? `Email pack ready (${data.zip_size_mb} MB) — Low bitrate warning!` : `Email pack ready (${data.zip_size_mb} MB ZIP)!`, data.warning ? 'info' : 'success');
+      } catch (err) {
+        toast(`Email export failed: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Compress Video & Build Email Pack';
+      }
+    });
+
+    // Add New Slide
+    function addNewSlide() {
+      if (!state.projectConfig) return;
+      state.projectConfig.slides.push({
+        title: `Slide ${state.projectConfig.slides.length + 1}`,
+        media: '',
+        footer_link: '',
+        script: '',
+      });
+      markDirty(true);
+      renderStoryboard();
+      const cards = document.querySelectorAll('.slide-card');
+      if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    document.getElementById('btnAddSlideTop').addEventListener('click', addNewSlide);
+    document.getElementById('btnAddSlideBottom').addEventListener('click', addNewSlide);
+
+    // Storyboard Event Delegation (Inputs & Actions)
+    document.getElementById('slidesContainer').addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el.classList.contains('slide-input')) return;
+      const idx = Number(el.dataset.idx);
+      const field = el.dataset.field;
+      const slide = state.projectConfig.slides[idx];
+      if (!slide) return;
+
+      slide[field] = el.value;
+      markDirty(true);
+
+      if (field === 'script') {
+        const len = el.value.length;
+        const est = Math.max(1, Math.round(len / 15.5));
+        const counter = document.querySelector(`[data-char-idx="${idx}"]`);
+        if (counter) counter.textContent = `${len} chars · ~${est}s`;
+        updateStoryboardMeta();
+      } else if (field === 'footer_link') {
+        // Update live pill preview on card without losing focus
+        const card = el.closest('.slide-card');
+        const box = card?.querySelector('.aspect-video');
+        if (box) {
+          let pill = box.querySelector('.live-footer-pill') || box.querySelector('.absolute.bottom-2');
+          if (el.value.trim()) {
+            if (!pill) {
+              pill = document.createElement('div');
+              pill.className = 'live-footer-pill absolute bottom-4 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-blue-500/80 text-[10px] font-semibold text-white whitespace-nowrap max-w-[92%] truncate shadow';
+              box.appendChild(pill);
+            }
+            pill.textContent = el.value.trim();
+          } else if (pill) {
+            pill.remove();
+          }
+        }
+      }
+    });
+
+    document.getElementById('slidesContainer').addEventListener('change', (e) => {
+      const el = e.target;
+      const idx = Number(el.dataset.idx);
+      const slide = state.projectConfig.slides[idx];
+      if (!slide) return;
+
+      if (el.classList.contains('slide-voice-select')) {
+        if (!el.value) {
+          delete slide.tts_provider;
+          delete slide.voice;
+        } else {
+          const [prov, vid] = el.value.split('|');
+          slide.tts_provider = prov;
+          slide.voice = vid;
+        }
+        markDirty(true);
+      } else if (el.classList.contains('slide-setting-select')) {
+        const setting = el.dataset.slideSetting;
+        if (setting) {
+          slide[setting] = el.value;
+          markDirty(true);
+        }
+      }
+    });
+
+    document.getElementById('slidesContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const idx = Number(btn.dataset.idx);
+      const slides = state.projectConfig.slides;
+
+      if (action === 'move-up' && idx > 0) {
+        [slides[idx - 1], slides[idx]] = [slides[idx], slides[idx - 1]];
+        markDirty(true);
+        renderStoryboard();
+      } else if (action === 'move-down' && idx < slides.length - 1) {
+        [slides[idx + 1], slides[idx]] = [slides[idx], slides[idx + 1]];
+        markDirty(true);
+        renderStoryboard();
+      } else if (action === 'duplicate') {
+        slides.splice(idx + 1, 0, JSON.parse(JSON.stringify(slides[idx])));
+        markDirty(true);
+        renderStoryboard();
+      } else if (action === 'delete') {
+        if (slides.length <= 1) {
+          toast('A presentation must keep at least 1 slide.', 'error');
+          return;
+        }
+        slides.splice(idx, 1);
+        markDirty(true);
+        renderStoryboard();
+      } else if (action === 'upload-media') {
+        state.uploadSlideIndex = idx;
+        document.getElementById('slideMediaFileInput').click();
+      } else if (action === 'pick-media') {
+        openMediaPicker(idx);
+      } else if (action === 'preview-motion') {
+        openMotionPreviewModal(idx);
+      } else if (action === 'test-audio') {
+        playSlideAudio(idx);
+      }
+    });
+
+    // Slide Media File Upload
+    document.getElementById('slideMediaFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file || !state.currentProjectName) return;
+
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await api(`/api/projects/${encodeURIComponent(state.currentProjectName)}/media`, {
+          method: 'POST',
+          body: fd,
+        });
+        const uploaded = await res.json();
+        const mediaRes = await api(`/api/projects/${encodeURIComponent(state.currentProjectName)}/media`);
+        state.projectMedia = (await mediaRes.json()).media || [];
+
+        const targetIdx = state.uploadSlideIndex !== null ? state.uploadSlideIndex : state.pickerSlideIndex;
+        if (targetIdx !== null && state.projectConfig.slides[targetIdx]) {
+          state.projectConfig.slides[targetIdx].media = uploaded.name;
+          markDirty(true);
+          renderStoryboard();
+        }
+        if (!document.getElementById('modalMediaPicker').classList.contains('hidden')) {
+          renderMediaPickerGrid();
+        }
+        state.uploadSlideIndex = null;
+        toast(`Uploaded ${uploaded.name}`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    // Media Picker Modal Actions
+    document.getElementById('btnPickerUpload').addEventListener('click', () => {
+      state.uploadSlideIndex = state.pickerSlideIndex;
+      document.getElementById('slideMediaFileInput').click();
+    });
+
+    document.getElementById('btnPickerClear').addEventListener('click', () => {
+      if (state.pickerSlideIndex !== null) {
+        state.projectConfig.slides[state.pickerSlideIndex].media = '';
+        markDirty(true);
+        renderStoryboard();
+      }
+      document.getElementById('modalMediaPicker').classList.add('hidden');
+    });
+
+    document.getElementById('mediaPickerGrid').addEventListener('click', (e) => {
+      const item = e.target.closest('.media-pick-item');
+      if (!item || state.pickerSlideIndex === null) return;
+      state.projectConfig.slides[state.pickerSlideIndex].media = item.dataset.chooseMedia;
+      markDirty(true);
+      renderStoryboard();
+      document.getElementById('modalMediaPicker').classList.add('hidden');
+    });
+
+    // ---------------- Capture Studio Picker (Non-Breaking) ----------------
+    let videoCaptureManifest = null;
+
+    function updateVideoCaptureCount() {
+      const n = document.querySelectorAll('#videoCaptureItemsGrid input.cs-vid-chk:checked').length;
+      document.getElementById('videoCaptureSelectedCount').textContent = `${n} item${n === 1 ? '' : 's'} selected`;
+    }
+
+    async function loadVideoCaptureManifest(sessionName) {
+      const container = document.getElementById('videoCaptureItemsGrid');
+      if (!sessionName) {
+        container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No Capture Studio sessions found yet. Open <a href="/capture-studio" class="text-emerald-400 underline">Capture Studio</a> to record clips or screenshots first.</div>`;
+        updateVideoCaptureCount();
+        return;
+      }
+      const res = await api(`/api/capture/sessions/${encodeURIComponent(sessionName)}`);
+      videoCaptureManifest = await res.json();
+      const rec = videoCaptureManifest.recording || {};
+      const markers = rec.markers || [];
+      const steps = videoCaptureManifest.steps || [];
+
+      let html = '';
+      if (rec.full_clip || markers.length) {
+        html += `<div class="space-y-2"><div class="text-xs font-bold uppercase tracking-wider text-blue-400">Recorded Video Clips</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+        if (rec.full_clip) {
+          html += `
+            <label class="bg-slate-950 border border-slate-800 hover:border-blue-500/60 rounded-xl p-3 space-y-2 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate">Full Recording (${Number(rec.duration_sec || 0).toFixed(1)}s)</span>
+                <input type="checkbox" class="cs-vid-chk w-4 h-4 accent-emerald-500"
+                  data-item-type="clip" data-item-path="${esc(rec.full_clip)}"
+                  data-item-title="Démo complète — ${esc(sessionName)}"
+                  data-item-desc="Démonstration vidéo enregistrée depuis Capture Studio."
+                  data-start-sec="0" data-end-sec="${Number(rec.duration_sec || 0)}" />
+              </div>
+              <video controls class="w-full rounded bg-black max-h-36" src="${esc(rec.full_clip_url)}"></video>
+            </label>`;
+        }
+        markers.forEach(mk => {
+          if (!mk.clip_path) return;
+          html += `
+            <label class="bg-slate-950 border border-slate-800 hover:border-blue-500/60 rounded-xl p-3 space-y-2 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate">${mk.step_number}. ${esc(mk.title)}</span>
+                <input type="checkbox" checked class="cs-vid-chk w-4 h-4 accent-emerald-500"
+                  data-item-type="clip" data-item-path="${esc(mk.clip_path)}"
+                  data-item-title="${esc(mk.title)}"
+                  data-item-desc="${esc(mk.description)}"
+                  data-start-sec="${Number(mk.start_sec || 0)}" data-end-sec="${Number(mk.end_sec || 0)}" />
+              </div>
+              <div class="text-[10px] font-mono text-blue-300">${Number(mk.start_sec || 0).toFixed(1)}s – ${Number(mk.end_sec || 0).toFixed(1)}s</div>
+              <video controls class="w-full rounded bg-black max-h-32" src="${esc(mk.clip_url)}"></video>
+            </label>`;
+        });
+        html += `</div></div>`;
+      }
+
+      if (steps.length) {
+        html += `<div class="space-y-2"><div class="text-xs font-bold uppercase tracking-wider text-orange-400">Annotated Screenshots</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+        steps.forEach(st => {
+          const imgPath = st.annotated_screenshot || st.raw_screenshot || '';
+          const imgUrl = st.annotated_url || st.raw_url || '';
+          html += `
+            <label class="bg-slate-950 border border-slate-800 hover:border-orange-500/60 rounded-xl overflow-hidden cursor-pointer flex flex-col">
+              <div class="aspect-video bg-slate-900 relative">
+                <img src="${esc(imgUrl)}" alt="${esc(st.title)}" class="w-full h-full object-contain" />
+                <input type="checkbox" ${markers.length ? '' : 'checked'} class="cs-vid-chk absolute top-2.5 right-2.5 w-4 h-4 accent-emerald-500"
+                  data-item-type="screenshot" data-item-path="${esc(imgPath)}"
+                  data-item-title="${esc(st.title)}" data-item-desc="${esc(st.description)}" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-bold">Step ${st.step_number}</span>
+              </div>
+              <div class="p-2.5 space-y-0.5">
+                <div class="text-xs font-bold text-white truncate">${esc(st.title)}</div>
+                <div class="text-[11px] text-slate-400 line-clamp-2">${esc(st.description)}</div>
+              </div>
+            </label>`;
+        });
+        html += `</div></div>`;
+      }
+
+      container.innerHTML = html || `<div class="py-10 text-center text-xs text-slate-500">This session has no screenshots or clips yet.</div>`;
+      container.querySelectorAll('input.cs-vid-chk').forEach(cb => cb.addEventListener('change', updateVideoCaptureCount));
+      updateVideoCaptureCount();
+    }
+
+    async function loadVideoCaptureSessions() {
+      const res = await api('/api/capture/sessions');
+      const sessions = (await res.json()).sessions || [];
+      const sel = document.getElementById('videoCaptureSessionSelect');
+      if (!sessions.length) {
+        sel.innerHTML = '<option value="">No Capture Studio sessions yet</option>';
+        await loadVideoCaptureManifest('');
+        return;
+      }
+      sel.innerHTML = sessions.map(s =>
+        `<option value="${esc(s.session_name)}">${esc(s.session_name)} (${s.screenshot_count} shots, ${s.clip_count} clips)</option>`
+      ).join('');
+      await loadVideoCaptureManifest(sel.value);
+    }
+
+    document.getElementById('btnOpenCaptureImportVideo').addEventListener('click', async () => {
+      if (!state.currentProjectName) { toast('Load or create a video project first.', 'error'); return; }
+      document.getElementById('modalCaptureImportVideo').classList.remove('hidden');
+      try { await loadVideoCaptureSessions(); } catch (err) { toast(err.message, 'error'); }
+    });
+    document.getElementById('btnRefreshVideoCapture').addEventListener('click', () => loadVideoCaptureSessions().catch(e => toast(e.message, 'error')));
+    document.getElementById('videoCaptureSessionSelect').addEventListener('change', (e) => loadVideoCaptureManifest(e.target.value).catch(err => toast(err.message, 'error')));
+
+    document.getElementById('btnConfirmCaptureImportVideo').addEventListener('click', async () => {
+      const sessionName = document.getElementById('videoCaptureSessionSelect').value;
+      const checked = Array.from(document.querySelectorAll('#videoCaptureItemsGrid input.cs-vid-chk:checked'));
+      if (!sessionName || !checked.length) { toast('Select at least one clip or screenshot.', 'error'); return; }
+
+      const items = checked.map(cb => ({
+        type: cb.dataset.itemType,
+        path: cb.dataset.itemPath,
+        title: cb.dataset.itemTitle || '',
+        description: cb.dataset.itemDesc || '',
+        start_sec: cb.dataset.startSec ? Number(cb.dataset.startSec) : null,
+        end_sec: cb.dataset.endSec ? Number(cb.dataset.endSec) : null,
+      }));
+
+      try {
+        const res = await api('/api/capture/import-into-video-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_name: sessionName,
+            project_name: state.currentProjectName,
+            items,
+          }),
+        });
+        const data = await res.json();
+        const mediaRes = await api(`/api/projects/${encodeURIComponent(state.currentProjectName)}/media`);
+        state.projectMedia = (await mediaRes.json()).media || [];
+        (data.slides || []).forEach(sl => state.projectConfig.slides.push(sl));
+        markDirty(true);
+        renderStoryboard();
+        document.getElementById('modalCaptureImportVideo').classList.add('hidden');
+        toast(`Imported ${data.slides.length} slide(s) from Capture Studio (${sessionName})!`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    // ---------------- Init ----------------
+    async function init() {
+      try {
+        // Load all local data immediately (<50ms) without blocking on external ElevenLabs API
+        await Promise.all([
+          loadVoices(false, true),
+          loadMusic(),
+          loadProjects(),
+        ]);
+
+        // Hydrate ElevenLabs voices in the background if not yet cached
+        if (state.voices.elevenlabs_loading) {
+          loadVoices(false, false).catch(() => {});
+        }
+
+        // Resume polling if a render was already running
+        const stRes = await api('/api/render-status');
+        const st = await stRes.json();
+        if (st.status === 'rendering') {
+          showRenderBanner(st);
+          startRenderPolling();
+        }
+      } catch (err) {
+        toast(`Initialization error: ${err.message}`, 'error');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
